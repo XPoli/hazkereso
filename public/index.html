@@ -35,6 +35,7 @@ html:has(dialog[open]){overflow:hidden}#lb{width:100vw;height:100dvh;max-width:n
 #stage{position:relative}#track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}#track::-webkit-scrollbar{display:none}#track:focus-visible{outline:0;box-shadow:none}#track>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:0 8px;container-type:size}#track img{max-width:100%;max-height:100%;object-fit:contain;width:auto;height:auto}#track .sp{width:min(100cqw,133.33cqh,960px)}
 #stage .nav{width:52px;height:52px}#lb footer{background:none;padding:12px 16px 16px;text-align:center}#lb a{color:#ffb49f}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{width:100%;height:100%;display:block}
+.pic .mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;color:var(--ink);font-size:15px}.pic .mini img{width:160px;height:120px;border-radius:4px}
 .pic em{position:absolute;left:8px;top:8px;background:var(--sun);color:#241815;font-style:normal;font-weight:600;font-size:14px;padding:1px 8px;border-radius:4px}
 .top{display:flex;gap:10px;justify-content:space-between;align-items:start}.price{font-size:26px;font-weight:800;line-height:1.15}.price s{font-size:16px;font-weight:400;color:var(--dim)}
 .h h3{font-size:17px;font-weight:600;margin:2px 0 8px}.m2{color:var(--dim);font-size:15px}
@@ -154,6 +155,7 @@ async function photos(x){
 }
 const arrow=(a,l,d)=>`<button class="nav" data-a="${a}" type="button" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
 function pic(x,tag){
+  if(x.mini&&remote()){const o=x.sources.find(s=>s.s==='ingatlancom')||x.sources[0];return `<a class="mini" href="${esc(http(o.url))}" target="_blank" rel="noopener noreferrer"><img src="${esc(http(x.mini))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>Nagyobb fotók az ingatlan.com-on</span></a>`}
   const c=cover(x),n=count(x),i=at.get(x.id)||0,s=i&&shots.get(x.id)?.[i]||c,many=c&&(n>1||x.more);
   return `${c?`<button class="open" data-a="open" type="button" aria-label="Fotók nagyítása: ${esc(x.town)}">${small(x,s)}</button>`:plan(x)}${tag?`<em>${tag}</em>`:''}${many?arrow('prev','Előző fotó','M15 4l-8 8 8 8')+arrow('next','Következő fotó','M9 4l8 8-8 8'):''}${many&&n>1?`<span class="cnt">${i+1} / ${n}</span>`:''}`;
 }
@@ -227,7 +229,7 @@ $('more').addEventListener('click',()=>{shown+=30;draw(true)});
 document.addEventListener('visibilitychange',()=>{if(meta.static&&!document.hidden&&!$('lb').open)poll()});
 $('go').addEventListener('click',async()=>{$('go').disabled=true;await fetch('refresh',{method:'POST'}).catch(()=>{});poll()});
 $('list').addEventListener('click',e=>{const bt=e.target.closest('[data-a]'),a=bt?.dataset.a;if(!a)return;const x=all.find(x=>x.id===bt.closest('.h').dataset.id);if(a==='open')return open(x);if(a==='txt')return toggle(x,bt.closest('.ab'));if(a==='prev'||a==='next')return step(x,a==='next'?1:-1,bt.closest('.pic'));const S=a==='fav'?fav:hid,on=has(S,x);for(const s of x.sources)S[on?'delete':'add'](s.key);store.set(a,[...S]);draw(true)});
-$('list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){const x=all.find(x=>x.id===e.target.closest('.h').dataset.id);e.target.outerHTML=plan(x)}},true);
+$('list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){const x=all.find(x=>x.id===e.target.closest('.h').dataset.id);(e.target.closest('.mini')||e.target).outerHTML=plan(x)}},true);
 $('lx').addEventListener('click',()=>$('lb').close());
 $('lb').addEventListener('close',()=>{const x=cur?.x;$('track').innerHTML='';if(!x||!cur.L.length)return;at.set(x.id,ci);const el=[...document.querySelectorAll('.h')].find(h=>h.dataset.id===x.id)?.querySelector('.pic');if(el?.querySelector('.open'))step(x,0,el)});
 $('stage').addEventListener('click',e=>{const a=e.target.closest('.nav')?.dataset.a;if(a)go(ci+(a==='next'?1:-1),true)});

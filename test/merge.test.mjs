@@ -56,6 +56,11 @@ test('ingatlan.com értesítők: összevonás, megjegyzés, lejárat', () => {
   const load = (...a) => icom({ items: a }, new Date('2027-01-01')).map(i => ({ ...i, key: `ingatlancom:${i.id}`, source: 'ingatlancom' }));
   assert.equal(load(ad({ last: '2026-05-04' })).length, 0);
   const [own] = build(load(ad()), {}); assert.equal(own.price, 6e7); assert.match(own.text, /Utolsó értesítő: 2026\. 10\. 03\./); assert.equal(own.sources[0].url, 'https://ingatlan.com/1');
+  // Nagyobb kép rendes fotó, a bélyegkép külön mezőben; más forrás fotója mellett egyik sem kell.
+  const u = w => `https://ip.ingatlancdn.com/resize/office/${w}/ab/cd=`, pic = (w, ...o) => build([...o, ...load(ad({ img: u(w), same: o[0]?.key }))], {})[0];
+  assert.deepEqual([pic('560x420').photos, pic('560x420').mini], [[[u('560x420'), u('560x420')]], undefined]);
+  assert.deepEqual([pic('80x60').photos, pic('80x60').mini], [[], u('80x60')]);
+  assert.equal(pic('80x60', L('zenga', { price: 7e7, area: 104, plot: 700, photos: [['a', 'b']] })).mini, undefined);
   // Kézzel megadott párnál az eltérő ár nem akadály, és a saját megjegyzés nem írja felül a hiányzó leírást.
   const z = L('zenga', { price: 7e7, area: 104, plot: 700, text: '' }), r = build([z, ...load(ad({ same: z.key }))], {});
   assert.equal(r.length, 1); assert.equal(r[0].id, z.key); assert.equal(r[0].price, 7e7); assert.equal(r[0].text, '');

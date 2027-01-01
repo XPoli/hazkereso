@@ -117,7 +117,7 @@ export function build(items, history) {
       share: g.some(i => partial(i.title + ' ' + i.text)),
       price, m2: price && area ? Math.round(price / area) : null, area, plot, plotGuess: !!plot && !sure, rooms: pick('rooms'),
       type: pick('type'), condition: pick('condition'), heating: pick('heating'), energy: pick('energy'), year: pick('year'),
-      km: at ? Math.round(distanceKm(CENTER, at) * 10) / 10 : null, photos: ph.photos ?? [], photoKey: ph.key, photoCount: Math.max(ph.photos?.length ?? 0, ph.photoCount ?? 0), more: ph.photoCount === 0 || undefined, agency: pick('agency'),
+      km: at ? Math.round(distanceKm(CENTER, at) * 10) / 10 : null, photos: ph.photos ?? [], mini: ph.photos?.length ? undefined : g.find(i => i.mini)?.mini, photoKey: ph.key, photoCount: Math.max(ph.photos?.length ?? 0, ph.photoCount ?? 0), more: ph.photoCount === 0 || undefined, agency: pick('agency'),
       text: excerpt(full), full,
       date: dates[0] ?? null, seen: live.map(i => history[i.key]?.first).filter(Boolean).sort()[0] ?? null,
       drop: drops.length ? { from: drops[0].at(-2)[1], on: drops[0].at(-1)[0] } : g.some(i => i.dropped) ? {} : null,
