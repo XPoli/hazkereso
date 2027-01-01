@@ -41,6 +41,8 @@ Az irodai adatlapokat hirdetésenként egyszer kérjük le, árváltozáskor vag
 
 Az **ingatlan.com**, a **Jófogás** és a **Housiko** elutasítja a gépi lekérdezést (403/429). Ezt az app nem kerüli meg, csak linket ad hozzájuk. Tartós megoldás az ő hivatalos adatkapcsolatuk vagy engedélyük lenne.
 
+A Facebookon talált, a felhasználó által küldött házak a `src/sources/sajat.json` fájlba kerülnek kézzel (mezők: `sajat.mjs`), a hirdető neve, telefonszáma és képei nélkül. 60 nap után maguktól kikerülnek.
+
 Az ingatlan.com házai a felhasználónak küldött hirdetésfigyelő levelekből kerülnek be: az alapadatok és a link a `src/sources/ingatlancom.json` fájlban vannak. Az oldalról semmit nem töltünk le. A `same` mező egy már meglévő hirdetés kulcsa, ha kézzel egyeztettük a két hirdetést. Az utolsó értesítő vagy ellenőrzés (`alive`) után 90 nappal a hirdetés kiesik. A `gone` mező napján a hirdetés már nem volt meg, ezért nem jelenik meg, amíg későbbi értesítő nem jön róla. Az `img` a levélben kapott kép címe változatlanul; a robot nem tölti le, csak a néző böngészője jeleníti meg. A fájlba személyes adat és követőkódos link nem kerülhet, mert a repó nyilvános. Az új levelekből `node tools/ertesitok.mjs <levelek.json>` veszi át az adatokat, naponta ütemezve.
 
 A lekérő minden oldalnál betartja a `robots.txt`-et, és oldalanként egyszerre egy kérést küld, 0,7 mp szünettel. A lista saját használatra készült; ha nyilvánosan közzétennéd, előbb nézd meg az oldalak felhasználási feltételeit és a fotók jogait.

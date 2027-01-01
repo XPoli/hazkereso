@@ -46,6 +46,7 @@ export const SOURCES = {
   kompakt: { name: 'Kompakt Ingatlan', home: 'https://kompaktingatlan.hu' },
   panorama: { name: 'Panoráma Ingatlan', home: 'https://www.panorama-ingatlan.hu' },
   edesotthon: { name: 'Édes Otthon', home: 'https://www.edesotthongyor.hu' },
+  sajat: { name: 'Facebook, saját találat', home: 'https://www.facebook.com' },   // a felhasználó által küldött hirdetések
   ingatlancom: { name: 'ingatlan.com', home: 'https://ingatlan.com' },   // csak az értesítő levelekből
 };
 

@@ -130,3 +130,15 @@ test('ingatlan.com értesítő levelek: adatok, kép, személyes adat nélkül',
   const i = feed.items[0]; assert.deepEqual([i.price, i.plot, i.last, i.first, i.img], [119.5, 1220, '2027-01-03', '2027-01-02', img('560x420')]);
   assert.doesNotMatch(dump(feed), /Elek|utm_|mbpid|@/); JSON.parse(dump(feed));
 });
+test('saját találatok: lejárat, megszűnt hirdetés, üres fájl', async () => {
+  const { parse, run } = await import('../src/sources/sajat.mjs'), i = { id: 'fb1', url: 'https://www.facebook.com/marketplace/item/1', where: 'Facebook Marketplace', added: '2027-01-02', town: 'Győr', price: 89.9, area: 100, plot: 500, rooms: 4, type: 'családi ház', text: 'Új ház.' };
+  const [a] = parse({ items: [i, { ...i, id: 'fb2', gone: '2027-01-03' }] }, new Date('2027-01-10'));
+  assert.deepEqual([a.id, a.price, a.plot, a.type], ['fb1', 89900000, 500, 'Családi ház']); assert.match(a.note, /^Új ház\. Te küldted/);
+  assert.equal(parse({ items: [i] }, new Date('2027-04-01')).length, 0); assert.ok(Array.isArray((await run()).items));
+});
+test('listák: egy azonosító listánként csak egyszer, a kérdéses házak nincsenek a fő listában', async () => {
+  const { readFile } = await import('node:fs/promises'), k = async n => JSON.parse(await readFile(new URL(`../public/lists/${n}.json`, import.meta.url), 'utf8')).items.flatMap(i => i.k);
+  const [f, h, q] = await Promise.all(['hazak-2012-ota', 'hamar-koltozheto', 'telek-kerdeses'].map(k));
+  for (const l of [f, h, q]) assert.equal(new Set(l).size, l.length);
+  assert.deepEqual(q.filter(x => f.includes(x) || h.includes(x)), []);
+});
