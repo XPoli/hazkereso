@@ -113,3 +113,20 @@ test('OTP: a kimaradt települést a végén újra lekérjük', async () => {
   const r = await run({ get }, {}); assert.deepEqual([r.items.length, r.items[0].district], [1, 'Likócs']);
   bad = 99; assert.equal((await run({ get }, { old: [{ id: 'régi', town: 'Győr' }] })).items[0].id, 'régi');
 });
+test('ingatlan.com értesítő levelek: adatok, kép, személyes adat nélkül', async () => {
+  const { collect, parseMail, merge, dump } = await import('../tools/ertesitok.mjs');
+  const img = w => `https://ip.ingatlancdn.com/resize/office/${w}/${'a'.repeat(64)}/eyJr`, a = (id, x) => `<a href="https://ingatlan.com/${id}?mbpid=77&utm_term=titok" target="_blank">${x}</a>`;
+  const row = (id, loc, rest) => `<tr><td>${a(id, `<img src="${img('80x60')}" alt="Részletek">`)}</td><td>${a(id, 'Győr-Moson-Sopron megye, ' + loc)} - ${a(id, 'térkép')}</td></tr><tr>${rest.map(x => `<td>${x}</td>`).join('')}</tr>`;
+  const mail = (id, sender, date, htmlBody) => JSON.stringify({ content: JSON.stringify({ id, sender, date, htmlBody }) });
+  const src = [mail('m1', 'ujhirdetesek@ingatlan.com', '2027-01-02T17:10:00Z', '<p>Kedves Teszt Elek!</p>' + row(1, 'Győr (Ménfőcsanak), Szellő utca', ['<b>129.9</b> M Ft', 'családi ház', '<b>120</b> m²', '<b>1 220</b> m²', '<b>4</b>']) + row(2, 'Abda', ['<b>95</b> M Ft', 'ikerház', '<b>97</b> m²', '<b>374</b> m²', '<b>3 + 1</b>']) + row(3, 'Sopron', ['<b>95</b> M Ft', 'ikerház', '<b>97</b> m²', '<b>374</b> m²', '<b>3</b>'])),
+    mail('m2', 'arfigyelo@ingatlan.com', '2027-01-03T09:00:00Z', `<table><tr><td>${a(1, `<img src="${img('560x420')}">`)}</td><td>${a(1, 'Győr-Moson-Sopron megye, Győr (Ménfőcsanak)')}</td></tr><tr><td>4 szoba</td></tr><tr><td><b>1</b><b>2</b><b>0</b> m²</td></tr></table><p>Régi ár</p><p>129,9 M Ft</p><p>Új ár</p><p><b>1</b><b>1</b><b>9</b>,<b>5</b> M Ft</p>`),
+    mail('m3', 'mas@example.com', '2027-01-03T09:00:00Z', row(9, 'Győr', ['1 M Ft', 'ház', '1 m²', '1']))].join('\n');
+  const mails = collect(src); assert.equal(mails.length, 2);
+  const got = mails.map(parseMail); assert.deepEqual(got[0].missed, ['3']);
+  assert.deepEqual(got[0].ads[0], { id: 1, first: '2027-01-02', last: '2027-01-02', price: 129.9, area: 120, plot: 1220, rooms: 4, type: 'családi ház', town: 'Győr', district: 'Ménfőcsanak', street: 'Szellő utca', img: img('80x60') });
+  assert.equal(got[0].ads[1].rooms, 4);
+  const feed = { updated: '2027-01-03', skip: [2], items: [] }, r = merge(feed, got.flatMap(x => x.ads));
+  assert.deepEqual([r.added.length, r.changed.length, feed.items.length], [1, 1, 1]);
+  const i = feed.items[0]; assert.deepEqual([i.price, i.plot, i.last, i.first, i.img], [119.5, 1220, '2027-01-03', '2027-01-02', img('560x420')]);
+  assert.doesNotMatch(dump(feed), /Elek|utm_|mbpid|@/); JSON.parse(dump(feed));
+});
