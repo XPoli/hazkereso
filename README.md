@@ -57,6 +57,10 @@ A kártyákon nyilakkal lehet lapozni, a képre kattintva teljes képernyős né
 
 A kártyán a hirdetés eleje látszik, a „Több” felirat nyitja le a teljes szöveget (`texts/`, húsz házanként egy fájl). A telefonszámokat és e-mail-címeket kivesszük belőle. A Zenga, az Ingatlannet, a GDN és a HP listája nem ad teljes leírást, ezért az az adatlapról jön, hirdetésenként egyszer, futásonként és oldalanként legfeljebb 80 darab. Új hirdetésnél ezért néha csak a következő frissítéskor jelenik meg.
 
+## Válogatás linkkel
+
+A cím végére írt `#hazak=zenga:123,dh:HZ1` csak a felsorolt hirdetések házait mutatja, a megadott sorrendben.
+
 ## Új forrás
 
 Hozz létre egy `src/sources/nev.mjs` fájlt, amely exportál egy `run(client)` függvényt (`{ items, total }` a visszatérési érték; a fotók `photos: [[kis kép, nagy kép], …]` alakban), és vedd fel a `SOURCES` listába.
