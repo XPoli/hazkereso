@@ -136,4 +136,10 @@
 {"k":["ingatlanbazar:e6dac284-8a95-11ef-80e9-005056b3506b","zenga:8283112","ingatlannet:6719917"],"n":{"Készültség":"kész vagy majdnem kész"}},
 {"k":["ingatlanbazar:3cf3737e-4ffc-11f1-b6a6-005056b3506b","zenga:8908249","ingatlannet:6914961","dh:H514214","oc:H514214"],"n":{"Építés éve":"2017"}},
 {"k":["zenga:9229083"],"n":{"Építés éve":"kb. 2022"}},
-{"k":["ingatlanbazar:1dcac761-eae2-11f1-b393-bc2411815210"],"n":{"Építés éve":"2024"}}]}
+{"k":["ingatlanbazar:1dcac761-eae2-11f1-b393-bc2411815210"],"n":{"Építés éve":"2024"}},
+{"k":["icpartner:167202294"],"n":{"Telek":"mérete nem ismert, kérdezd meg"}},
+{"k":["raabhaus:683500243"],"n":{"Az ár":"kulcsrakész állapotra","Építés":"még nem kezdődött el"}},
+{"k":["panorama:2629"],"n":{"Az ár":"fűtéskész állapotra","Építés":"szerződés után 10 hónap"}},
+{"k":["openhouse:177368"],"n":{"Az ár":"fűtéskész állapotra"}},
+{"k":["openhouse:185487"],"n":{"Az ár":"kulcsrakész állapotra, decemberi akció"}}
+]}

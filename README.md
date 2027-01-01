@@ -33,6 +33,11 @@ Ezután nyisd meg: http://localhost:3000. Az első lekérés kb. másfél-két p
 | Ingatlannet, Duna House | listaoldalak, településenként | |
 | Otthon Centrum | listaoldalak | oldalanként csak az első 12 ház; Győrt városrészenként is lekérjük |
 | GDN, HP Ingatlan | listaoldalak | kevés helyi hirdetés |
+| New Life, Best Of, Raab Haus, EraLak, IC Partner | listaoldalak és adatlapok | közös rendszer (Ingatlanforrás), egy beolvasó: `ingatlanforras.mjs` |
+| OTP Ingatlanpont | az oldal saját keresőjének JSON-válasza | a szerver néha félbehagyja a választ, ezért ismétlünk |
+| Openhouse, Városi, Kompakt, Panoráma, Édes Otthon | listaoldalak és adatlapok | |
+
+Az irodai adatlapokat hirdetésenként egyszer kérjük le, árváltozáskor vagy 30 nap után újra (`office.mjs`). Az **Ingatlan 4 You**, a **Stone House**, a **Tradíció**, az **Alpha Home**, az **Onix**, a **Komplex** és a **Lido Home** oldala elutasítja a gépi lekérdezést (403), ezért kimaradnak; hirdetéseik egy része a nagy oldalakon megvan.
 
 Az **ingatlan.com**, a **Jófogás** és a **Housiko** elutasítja a gépi lekérdezést (403/429). Ezt az app nem kerüli meg, csak linket ad hozzájuk. Tartós megoldás az ő hivatalos adatkapcsolatuk vagy engedélyük lenne.
 

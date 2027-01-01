@@ -34,6 +34,18 @@ export const SOURCES = {
   oc: { name: 'Otthon Centrum', home: 'https://www.oc.hu' },
   gdn: { name: 'GDN Ingatlan', home: 'https://www.gdn-ingatlan.hu' },
   hp: { name: 'HP Ingatlan', home: 'https://hp-ingatlan.hu' },
+  // Irodák saját oldalai. A „via” a közös beolvasó neve.
+  newlife: { name: 'New Life', home: 'https://newlifegyor.hu', via: 'ingatlanforras' },
+  bestof: { name: 'Best Of', home: 'https://bestofgyor.hu', via: 'ingatlanforras' },
+  raabhaus: { name: 'Raab Haus', home: 'https://raabhaus.hu', via: 'ingatlanforras' },
+  eralak: { name: 'EraLak', home: 'https://eralak.hu', via: 'ingatlanforras' },
+  icpartner: { name: 'IC Partner', home: 'https://icgyor.ingatlan.hu', via: 'ingatlanforras' },
+  otp: { name: 'OTP Ingatlanpont', home: 'https://www.otpip.hu' },
+  openhouse: { name: 'Openhouse', home: 'https://oh.hu' },
+  varosi: { name: 'Városi Ingatlaniroda', home: 'https://varos.hu' },
+  kompakt: { name: 'Kompakt Ingatlan', home: 'https://kompaktingatlan.hu' },
+  panorama: { name: 'Panoráma Ingatlan', home: 'https://www.panorama-ingatlan.hu' },
+  edesotthon: { name: 'Édes Otthon', home: 'https://www.edesotthongyor.hu' },
   ingatlancom: { name: 'ingatlan.com', home: 'https://ingatlan.com' },   // csak az értesítő levelekből
 };
 

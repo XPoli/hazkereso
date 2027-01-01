@@ -15,8 +15,15 @@ export function clean(i) {
   const ok = (v, a, b) => (v >= a && v <= b ? v : null);
   // Zártkertnél több oldal a telek méretét írja alapterületnek.
   if (i.type === 'Zártkerti, nyaraló' && i.area > 300 && (!i.plot || i.plot === i.area)) i = { ...i, plot: i.area, plotGuess: false, area: null };
+  // A telekként megismételt alapterület elírás: inkább ne legyen adat, mint hamis.
+  else if (i.plot && i.plot === i.area) i = { ...i, plot: null, plotGuess: false };
   if (i.district === i.town || /^nincs/i.test(i.district ?? '')) i = { ...i, district: null };
   return { ...i, price: ok(i.price, 1e6, 5e9), area: ok(i.area, 15, 3000), plot: ok(i.plot, 30, 500000), rooms: ok(i.rooms, 1, 40), year: ok(i.year, 1700, 2035) };
+}
+
+/** Egy forrás bekötésének napján minden hirdetése „most látott”: ez nem jelenti, hogy aznap adták fel. */
+export function firstSeen(items, history, since) {
+  return items.map(x => (x.seen && x.sources.every(s => (history[s.key]?.first ?? '') <= (since[s.s] ?? '')) ? { ...x, seen: null } : x));
 }
 
 export async function refresh(log = console.log, only = null) {
@@ -28,7 +35,7 @@ export async function refresh(log = console.log, only = null) {
     if (only && !only.includes(s)) { status[s] = old; return; }
     const t = Date.now(), c = new Client();
     try {
-      const { run } = await import(`./sources/${s}.mjs`), { items, total, at } = await run(c);
+      const { run } = await import(`./sources/${SOURCES[s].via ?? s}.mjs`), { items, total, at } = await run(c, { s, old: raw[s] });
       const good = items.filter(i => i.id && i.url && names.has(i.town)).map(i => clean({ ...i, key: `${s}:${i.id}`, source: s, text: String(i.text ?? '').slice(0, 12000) }));
       // Ha eddig volt találat, és most hirtelen nulla: valószínűbb az oldal változása, mint hogy minden elkelt.
       if (!good.length && raw[s]?.length) throw new Error('üres választ adott');
@@ -45,9 +52,10 @@ export async function refresh(log = console.log, only = null) {
     const h = history[i.key] ??= { first: today, prices: [] };
     if (i.price && h.prices.at(-1)?.[1] !== i.price) h.prices.push([today, i.price]);
   }
-  const items = build(all, history);
-  const meta = { updated: now, raw: all.length, count: items.length, since: oldMeta.since ?? today, linkOnly: LINK_ONLY,
-    sources: Object.fromEntries(Object.keys(SOURCES).map(s => [s, { name: SOURCES[s].name, home: SOURCES[s].home, ...status[s] }])) };
+  const start = oldMeta.since ?? today, since = Object.fromEntries(Object.keys(SOURCES).map(s => [s, oldMeta.sources[s]?.since ?? (oldMeta.sources[s]?.count ? start : today)]));
+  const items = firstSeen(build(all, history), history, since);
+  const meta = { updated: now, raw: all.length, count: items.length, since: start, linkOnly: LINK_ONLY,
+    sources: Object.fromEntries(Object.keys(SOURCES).map(s => [s, { name: SOURCES[s].name, home: SOURCES[s].home, ...status[s], since: since[s] }])) };
   await write('raw.json', JSON.stringify(raw)); await write('history.json', JSON.stringify(history));
   // A képsorok külön fájlba kerülnek, a lista így kicsi marad; a felület csak lapozáskor kéri le őket.
   await write('photos.json', JSON.stringify(Object.fromEntries(items.map(i => [i.id, i.photos]))));

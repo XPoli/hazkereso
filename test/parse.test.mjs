@@ -4,7 +4,7 @@ import { allowed, parseRobots } from '../src/http.mjs';
 import { parse as oc } from '../src/sources/oc.mjs'; import { parse as dh } from '../src/sources/dh.mjs';
 import { parse as net } from '../src/sources/ingatlannet.mjs'; import { gallery as netG } from '../src/sources/ingatlannet.mjs'; import { gallery as dhG } from '../src/sources/dh.mjs'; import { gallery as gdnG } from '../src/sources/gdn.mjs';
 import { parse as gdn } from '../src/sources/gdn.mjs'; import { parse as hp } from '../src/sources/hp.mjs';
-import { map as zenga } from '../src/sources/zenga.mjs'; import { clean } from '../src/refresh.mjs';
+import { map as zenga } from '../src/sources/zenga.mjs'; import { clean, firstSeen } from '../src/refresh.mjs';
 const esc = o => JSON.stringify(o).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
 test('ár', () => {
@@ -72,4 +72,37 @@ test('leírás az adatlapról', () => {
   assert.equal(gdnB('<h4>Részletes leírás</h4><div class="panel-body">Szép<br />ház</div>'), 'Szép<br />ház');
   assert.equal(hpB('<div id="Leiras"><p>Szép ház</p></div>'), '<p>Szép ház</p>');
   assert.equal(netB(`<script id="__NEXT_DATA__">${JSON.stringify({ props: { pageProps: { data: { data: { description: { aboutTheProperty: 'Szép ház' } } } } } })}</script>`), 'Szép ház');
+});
+
+test('irodai oldalak: lista és adatlap', async () => {
+  const { parseList: forras, parseDetail: forrasD } = await import('../src/sources/ingatlanforras.mjs');
+  const [a] = forras(`<a href='/Elado_csaladi_haz_Gyor/165902590/'><div style='background-image:url(https://if9.ingatlanforras.hu/IngatlanKepek/1659/165902590/tn_1.jpg)'></div><h4><b>79.9</b></h4><label>Méret:</label><h5>160 m2</h5><label>Szobák:</label> <h5>5</h5></a><a href="/Elado_teglalakas_Gyor/165902591/">x</a>`, 'eralak');
+  assert.deepEqual([a.id, a.price, a.area, a.rooms, a.type, a.agency, a.url], ['165902590', 79.9e6, 160, 5, 'Családi ház', 'EraLak', 'https://eralak.hu/Elado_csaladi_haz_Gyor/165902590/']);
+  const d = forrasD(`<label>Telekméret:</label><div>920  m<sup>2</sup></div><div>Állapot:</div><div>Átlagos</div><div id="Leiras"><p>Tágas ház</p></div><img src='https://if9.ingatlanforras.hu/IngatlanKepek/1659/165902590/tn_2.jpg'>`, a);
+  assert.deepEqual([d.plot, d.condition, d.photos[0][1]], [920, 'Átlagos', 'https://if9.ingatlanforras.hu/IngatlanKepek/1659/165902590/vizjeles_2.jpg']);
+
+  // A keresőűrlap azonos feliratai nem számítanak.
+  const oh = (await import('../src/sources/openhouse.mjs')).parseDetail(`<strong>Ingatlan állapota</strong><label>Kiváló</label><div class="params"><div><span>Ingatlan állapota:</span> Jó</div><div><span>Telek mérete:</span> 2926 m<sup>2</sup></div><div><span>Építés éve:</span> 1981</div></div><div class="side_left"><p><strong>Cím</strong></p><div class="desc"><p>Szöveg</p></div>`);
+  assert.deepEqual([oh.condition, oh.plot, oh.year, oh.title], ['Jó állapotú', 2926, 1981, 'Cím']);
+
+  const { map, readJson } = await import('../src/sources/otp.mjs');
+  const o = map({ comissionId: 'M1', city: 'Győr', address: 'Győr- Szabadhegy', priceHuf: 9e7, area: 100, siteArea: 500, numberOfRooms: 4, numberOfHalfRooms: 0, yearOfConstruction: 2024, lat: 47.6, lng: 17.6, hasHiddenAddress: true, url: '/ingatlan/M1/elado-ikerhaz-9028-gyor?m=M1', images: [{ url: '/static/a.jpg' }] });
+  assert.deepEqual([o.district, o.type, o.plot, o.year, o.lat, o.url], ['Szabadhegy', 'Ikerház', 500, 2024, null, 'https://www.otpip.hu/ingatlan/M1/elado-ikerhaz-9028-gyor']);
+  assert.deepEqual(await readJson(new Response('{"hits":1}')), { hits: 1 });
+  await assert.rejects(readJson(new Response('{"hits":{"a":"x')), /félbeszakadt/);
+
+  const v = (await import('../src/sources/varosi.mjs')).parseList(`<article class="x"><a href="https://varos.hu/ingatlan/szep-haz"></a><h2><a title="Szép ház">x</a></h2><div class="g-color-gray-dark-v5">Győr Kisbácsa</div><div class="">Eladó családi ház, <strong>165 m<sup>2</sup></strong></div><div class="h4">99 900 000 Ft 110 000 000 Ft</div></article><article><a href="https://varos.hu/ingatlan/l"></a><div class="g-color-gray-dark-v5">Győr</div><div class="">Eladó panel lakás, <strong>5 m</strong></div></article>`, { name: 'Győr' });
+  assert.deepEqual([v.length, v[0].district, v[0].price, v[0].area], [1, 'Kisbácsa', 99.9e6, 165]);
+  assert.equal(oh.title && (await import('../src/util.mjs')).text('&Uacute;j &eacute;p&iacute;t&eacute;s&#369; &ndash; 90 m&sup2;'), 'Új építésű – 90 m²');
+});
+test('irodai adatlap: egyszer kérjük le, árváltozáskor újra', async () => {
+  const { addDetails, districtOf, districtFromText } = await import('../src/sources/office.mjs'); let n = 0;
+  const go = (price, old) => addDetails(null, [{ id: '1', town: 'Győr', price, photos: [] }], old, () => ({ plot: 500, text: 'Győr-Gyirmóton eladó' }), async () => { n++; return ''; });
+  const a = await go(5e7), b = await go(5e7, a), c = await go(4e7, b);
+  assert.deepEqual([n, b[0].plot, b[0].district, c[0].price], [2, 500, 'Gyirmót', 4e7]);
+  assert.deepEqual([districtOf('Kisbácsa'), districtOf('Bácsa'), districtOf('Szentiván'), districtFromText('Révfalu közelében'), districtFromText('Győr Révfalu és Győr Likócs')], ['Kisbácsa', 'Bácsa', 'Győrszentiván', null, null]);
+});
+test('újonnan bekötött forrás első napja nem feladási dátum', () => {
+  const x = { seen: '2027-01-01', sources: [{ s: 'otp', key: 'otp:1' }] }, h = { 'otp:1': { first: '2027-01-01' } };
+  assert.deepEqual([firstSeen([x], h, { otp: '2027-01-01' })[0].seen, firstSeen([x], h, { otp: '2026-12-20' })[0].seen], [null, '2027-01-01']);
 });

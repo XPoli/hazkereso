@@ -1,9 +1,11 @@
 export const slug = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-export const decode = s => String(s ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
-  if (e[0] !== '#') return ENT[e.toLowerCase()] ?? m;
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', ouml: 'ö', uuml: 'ü', odblac: 'ő', udblac: 'ű',
+  Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', Ouml: 'Ö', Uuml: 'Ü', Odblac: 'Ő', Udblac: 'Ű', auml: 'ä', szlig: 'ß', ndash: '–', mdash: '—', hellip: '…', bull: '•', middot: '·',
+  bdquo: '„', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', laquo: '«', raquo: '»', sup2: '²', sup3: '³', deg: '°', euro: '€', frac12: '½', times: '×', plusmn: '±', shy: '' };
+export const decode = s => String(s ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (m, e) => {
+  if (e[0] !== '#') return ENT[e] ?? ENT[e.toLowerCase()] ?? m;
   const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1);
   return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';
 });
