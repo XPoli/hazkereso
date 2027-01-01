@@ -65,3 +65,11 @@ test('galéria az adatlapról', () => {
 });
 test('Zenga: nagy kép', () => assert.deepEqual(zenga({ address: 'Győr', thumbnails: ['https://i/a-1-t1.webp'], urlSlug: 'x' }).photos, [['https://i/a-1-t1.webp', 'https://i/a-1-k6.webp']]));
 test('Ingatlannet galéria', () => assert.deepEqual(netG(`<script id="__NEXT_DATA__">${JSON.stringify({ props: { pageProps: { data: { data: { pictures: ['https://p/1.jpg', 'https://p/2.jpg'] } } } } })}</script>`), ['https://p/1.jpg', 'https://p/2.jpg']));
+
+import { body as zengaB } from '../src/sources/zenga.mjs'; import { body as gdnB } from '../src/sources/gdn.mjs'; import { body as hpB } from '../src/sources/hp.mjs'; import { body as netB } from '../src/sources/ingatlannet.mjs';
+test('leírás az adatlapról', () => {
+  assert.equal(zengaB('{"description":"Szép ház"}'), 'Szép ház'); assert.equal(zengaB('{}'), '');
+  assert.equal(gdnB('<h4>Részletes leírás</h4><div class="panel-body">Szép<br />ház</div>'), 'Szép<br />ház');
+  assert.equal(hpB('<div id="Leiras"><p>Szép ház</p></div>'), '<p>Szép ház</p>');
+  assert.equal(netB(`<script id="__NEXT_DATA__">${JSON.stringify({ props: { pageProps: { data: { data: { description: { aboutTheProperty: 'Szép ház' } } } } } })}</script>`), 'Szép ház');
+});

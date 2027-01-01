@@ -14,6 +14,9 @@ export function map(a, eur) {
     photos: (a.thumbnails ?? [a.picture]).filter(u => absUrl(u)).map(u => [u, u.replace(/-[a-z]\d\.webp$/, '-k6.webp')]), text: '', created: day(a.createDate),
   };
 }
+/** A keresési találatban nincs leírás, az adatlap JSON-jában van. */
+export const pageUrl = (url, id) => `${SOURCES.zenga.home}/api/rels/v1/adverts/${id}`;
+export const body = json => JSON.parse(json).description ?? '';
 export async function run(c) {
   const H = SOURCES.zenga.home, all = new Map(); let total = 0;
   const eur = (await c.json(H + '/api/rels/v1/adverts/params')).exchangeRates?.find(r => r.currency === 'EUR')?.rate ?? null;

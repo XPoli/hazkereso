@@ -1,6 +1,6 @@
 // Ugyanaz a ház több oldalon is fent lehet. Itt lesz belőlük egy tétel, forráslistával.
 import { CENTER, SOURCES } from './config.mjs';
-import { distanceKm, slug, text } from './util.mjs';
+import { distanceKm, para, slug, text } from './util.mjs';
 
 /** A Duna House és az Otthon Centrum közös számozást használ; az OC a DH-s tételek elé „D”-t tesz. */
 export const refKey = r => { const m = String(r ?? '').toUpperCase().match(/^D?([A-Z]{1,3}\d{6,7})$/); return m ? m[1] : null; };
@@ -46,7 +46,7 @@ export function repeat(a, b) {
 
 export function cluster(items) {
   const rank = Object.keys(SOURCES), groups = [], byRef = new Map(), byTown = new Map();
-  for (const it of items) it.words = words(it.text);
+  for (const it of items) it.words = words(it.text?.slice(0, 3000));
   const sorted = [...items].sort((a, b) => rank.indexOf(a.source) - rank.indexOf(b.source) || (a.key < b.key ? -1 : 1));
   for (const it of sorted) {
     const rk = refKey(it.ref); let g = rk && byRef.get(rk);
@@ -69,9 +69,16 @@ export function cluster(items) {
 }
 
 /** Elérhetőséget nem másolunk át: az az eredeti hirdetésben van. */
-export const noContact = s => s.replace(/(?:\+\s?36|\b06)[\s\d()\/.-]{7,}\d/g, '…').replace(/\S+@\S+\.\w+/g, '…').replace(/\*\*+/g, '');
+export const noContact = s => s.replace(/(?:\+\s?36|\b06)[\s\d()\/.-]{7,}\d/g, '…').replace(/(?<![\d.,])(?:20|30|31|50|70)[\s/.-]{0,3}\d{3}[\s/.-]?\d{2}[\s/.-]?\d{2}(?!\d)/g, '…').replace(/\S+@\S+\.\w+/g, '…').replace(/\*\*+/g, '');
 /** Csak résztulajdon eladó („1/2 arányú tulajdoni hányad”). */
 export const partial = s => /\d\s*\/\s*\d+[^\s.]*\s+(?:arányú\s+|részarányú\s+)?tulajdoni\s+(?:hányad|rész|illetőség)/i.test(text(s));
+
+/** A teljes szöveg elérhetőségek nélkül, és a kártyán látszó kivonata. */
+export const fullText = s => noContact(para(s)).slice(0, 12000);
+export function excerpt(full) {
+  const t = full.replace(/\s+/g, ' ');
+  return t.length > 220 ? t.slice(0, 220).replace(/\s\S*$/, '') + '…' : t;
+}
 
 const median = a => a.sort((x, y) => x - y)[a.length >> 1];
 export function townCenters(items) {
@@ -100,7 +107,7 @@ export function build(items, history) {
     const at = g.find(i => i.lat && !i.rough) ?? g.find(i => i.rough && i.district) ?? (g[0].town === 'Győr' ? null : centers.get(g[0].town)), dates = g.map(i => i.created).filter(Boolean).sort();
     // Árcsökkenés: a saját ártörténetünkből, illetve ha a forrás jelzi.
     const drops = g.map(i => history[i.key]?.prices).filter(p => p?.length > 1 && p.at(-1)[1] < p.at(-2)[1]);
-    const full = text(text(pick('text') ?? '')), excerpt = noContact(full);
+    const full = fullText(g.reduce((b, i) => ((i.text?.length ?? 0) > b.length ? i.text : b), ''));
     // Egyetlen hirdetés képsorát vesszük át (a legtöbb fotóval bírót), mert az oldalak közt ugyanazok a képek ismétlődnek.
     const ph = g.reduce((b, i) => ((i.photos?.length ?? 0) > (b.photos?.length ?? 0) ? i : b), g[0]);
     return {
@@ -109,7 +116,7 @@ export function build(items, history) {
       price, m2: price && area ? Math.round(price / area) : null, area, plot, plotGuess: !!plot && !sure, rooms: pick('rooms'),
       type: pick('type'), condition: pick('condition'), heating: pick('heating'), energy: pick('energy'), year: pick('year'),
       km: at ? Math.round(distanceKm(CENTER, at) * 10) / 10 : null, photos: ph.photos ?? [], photoKey: ph.key, photoCount: Math.max(ph.photos?.length ?? 0, ph.photoCount ?? 0), more: ph.photoCount === 0 || undefined, agency: pick('agency'),
-      text: excerpt.length > 220 ? excerpt.slice(0, 220).replace(/\s\S*$/, '') + '…' : excerpt,
+      text: excerpt(full), full,
       date: dates[0] ?? null, seen: g.map(i => history[i.key]?.first).filter(Boolean).sort()[0] ?? null,
       drop: drops.length ? { from: drops[0].at(-2)[1], on: drops[0].at(-1)[0] } : g.some(i => i.dropped) ? {} : null,
       sources: g.map(i => ({ s: i.source, url: i.url, price: i.price, key: i.key })),

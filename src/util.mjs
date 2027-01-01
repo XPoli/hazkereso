@@ -10,6 +10,14 @@ export const decode = s => String(s ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/
 export const text = s => decode(String(s ?? '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' '))
   .replace(/\s+/g, ' ').trim();
 
+/** Ugyanaz, de a bekezdéseket sortöréssel megtartja. */
+const lines = s => {
+  let t = String(s ?? '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ');
+  if (/<(br|p|div|li)\b/i.test(t)) t = t.replace(/\s*\r?\n\s*/g, ' ').replace(/<br\s*\/?>|<\/(p|div|li|ul|h\d)>/gi, '\n');
+  return decode(t.replace(/<[^>]*>/g, ' '));
+};
+export const para = s => lines(lines(s)).replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
 /** „114 990 000 Ft”, „62M Ft”, „55.87 millió”, „84,9M Ft” → forint */
 export function parsePrice(s) {
   const t = text(s).toLowerCase();

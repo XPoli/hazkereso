@@ -35,8 +35,17 @@ test('egy oldalon 1 m² eltérés még ismétlés, 2 már nem', () => {
 
 import { page, shard } from '../src/site.mjs';
 test('statikus oldal: képsorok darabolása', () => {
-  const { list, files } = shard([{ id: 'a' }, { id: 'b' }, { id: 'c' }], { a: [['k', 'n']], c: [['x', 'y']] }, 2);
+  const { list, files, textFiles } = shard([{ id: 'a', text: '' }, { id: 'b', title: 'Cím', text: 'Leírás' }, { id: 'c', text: '' }], { a: [['k', 'n']], c: [['x', 'y']] }, { b: 'Leírás' }, 2);
   assert.deepEqual(list.map(x => x.p), [0, 0, 1]);
   assert.deepEqual(files, [{ a: [['k', 'n']], b: [] }, { c: [['x', 'y']] }]);
+  assert.deepEqual(textFiles, [{ a: '', b: 'Leírás' }, { c: '' }]); assert.deepEqual(list.map(x => !!x.long), [false, true, false]);
   assert.match(page('<head><title>T</title>'), /noindex.*[\s\S]*<title>T/);
+});
+
+import { excerpt, fullText } from '../src/merge.mjs';
+test('teljes szöveg: bekezdések megmaradnak, elérhetőség nem', () => {
+  assert.equal(fullText('<p>Első&nbsp;sor<br />\nmásodik</p>\n<p>Hívjon: +36 30 123 4567, a@b.hu</p>'), 'Első sor\nmásodik\nHívjon: …, …');
+  assert.equal(fullText('Hívjon! 20/2777237 vagy 30 123 45 67. Ár: 70 000 000 Ft, 30 000 000 Ft/telek'), 'Hívjon! … vagy …. Ár: 70 000 000 Ft, 30 000 000 Ft/telek');
+  assert.equal(fullText('Sima\n\n\n\nszöveg'), 'Sima\n\nszöveg');
+  assert.ok(excerpt('szó '.repeat(100)).length <= 221); assert.equal(excerpt('a\nb'), 'a b');
 });

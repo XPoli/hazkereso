@@ -19,6 +19,7 @@ export function parse(html, town) {
   return items;
 }
 export const gallery = (html, id) => [...new Set(html.match(new RegExp(`https://cdn\\.gdn-ingatlan\\.hu/nagy_kep/[\\w/-]*gdn-ingatlan-${id}-[\\w.-]*\\.jpg`, 'g')) ?? [])];
+export const body = html => html.match(/Részletes leírás[\s\S]*?<div class="panel-body">([\s\S]*?)<\/div>/)?.[1] ?? '';
 export async function run(c) {
   const all = new Map();
   for (const t of TOWNS) {

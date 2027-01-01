@@ -23,6 +23,10 @@ export const gallery = html => {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   return (m && JSON.parse(m[1]).props.pageProps.data?.data?.pictures || []).filter(u => typeof u === 'string');
 };
+export const body = html => {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  return (m && JSON.parse(m[1]).props.pageProps.data?.data?.description?.aboutTheProperty) || '';
+};
 export async function run(c) {
   const all = new Map(); let total = 0;
   for (const t of TOWNS) for (let page = 1, max = 1; page <= max && page <= 30; page++) {

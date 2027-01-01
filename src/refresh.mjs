@@ -29,7 +29,7 @@ export async function refresh(log = console.log, only = null) {
     const t = Date.now(), c = new Client();
     try {
       const { run } = await import(`./sources/${s}.mjs`), { items, total } = await run(c);
-      const good = items.filter(i => i.id && i.url && names.has(i.town)).map(i => clean({ ...i, key: `${s}:${i.id}`, source: s, text: String(i.text ?? '').slice(0, 3000) }));
+      const good = items.filter(i => i.id && i.url && names.has(i.town)).map(i => clean({ ...i, key: `${s}:${i.id}`, source: s, text: String(i.text ?? '').slice(0, 12000) }));
       // Ha eddig volt találat, és most hirtelen nulla: valószínűbb az oldal változása, mint hogy minden elkelt.
       if (!good.length && raw[s]?.length) throw new Error('üres választ adott');
       raw[s] = good; status[s] = { ok: true, count: good.length, total: Math.max(total, good.length), at: now };
@@ -51,7 +51,8 @@ export async function refresh(log = console.log, only = null) {
   await write('raw.json', JSON.stringify(raw)); await write('history.json', JSON.stringify(history));
   // A képsorok külön fájlba kerülnek, a lista így kicsi marad; a felület csak lapozáskor kéri le őket.
   await write('photos.json', JSON.stringify(Object.fromEntries(items.map(i => [i.id, i.photos]))));
-  await write('listings.json', lines(items.map(({ photos, ...i }) => ({ ...i, image: photos[0]?.[0] ?? null })))); await write('meta.json', JSON.stringify(meta, null, 1));
+  await write('texts.json', JSON.stringify(Object.fromEntries(items.map(i => [i.id, i.full]))));
+  await write('listings.json', lines(items.map(({ photos, full, ...i }) => ({ ...i, image: photos[0]?.[0] ?? null })))); await write('meta.json', JSON.stringify(meta, null, 1));
   log(`Összesen ${all.length} hirdetés → ${items.length} ház`);
   return meta;
 }

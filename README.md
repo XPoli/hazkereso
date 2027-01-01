@@ -8,7 +8,7 @@ A `.github/workflows/frissites.yml` naponta háromszor lekéri a hirdetéseket, 
 
 Egyszeri beállítás: Settings → Pages → Source: „Deploy from a branch”, ág: `gh-pages`, mappa: `/ (root)`.
 
-- Az ártörténet és a már lekért képsorok a `gh-pages` ág `state/` mappájában maradnak meg két futás között.
+- Az ártörténet, a már lekért képsorok és leírások a `gh-pages` ág `state/` mappájában maradnak meg két futás között.
 - Ha egy forrás nem felel, a legutóbbi jó adata marad; ha egyik sem, az oldal változatlan marad.
 - Az oldal nyilvános, de `noindex` jelzéssel kéri a keresőket, hogy ne listázzák.
 - Helyi próba: `npm run site`, majd a `site/` mappa kiszolgálása bármilyen statikus szerverrel.
@@ -52,6 +52,10 @@ Ha egy oldal hibázik vagy megváltozik, a többi attól még frissül; a hibás
 ## Fotók
 
 A kártyákon nyilakkal lehet lapozni, a képre kattintva teljes képernyős néző nyílik (nyilak, billentyűzet, ujjhúzás). A képek közvetlenül a hirdetési oldalról töltődnek be, az app nem tárolja őket. Az Ingatlannet, a Duna House, a GDN és a HP listája csak egy vagy kis képet ad, ezért ezeknél a teljes képsor az adatlapról jön: a GitHubos változatban előre, hirdetésenként egyszer, a helyi szervernél az első lapozáskor.
+
+## Leírások
+
+A kártyán a hirdetés eleje látszik, a „Több” felirat nyitja le a teljes szöveget (`texts/`, húsz házanként egy fájl). A telefonszámokat és e-mail-címeket kivesszük belőle. A Zenga, az Ingatlannet, a GDN és a HP listája nem ad teljes leírást, ezért az az adatlapról jön, hirdetésenként egyszer, futásonként és oldalanként legfeljebb 80 darab. Új hirdetésnél ezért néha csak a következő frissítéskor jelenik meg.
 
 ## Új forrás
 

@@ -18,6 +18,7 @@ export function parse(html) {
   return items;
 }
 export const gallery = (html, id) => [...new Set(html.match(new RegExp(`https://[\\w.]+/IngatlanKepek/\\d+/${id}/\\d+\\.jpg`, 'g')) ?? [])];
+export const body = html => html.match(/<div id="Leiras">([\s\S]*?)<\/div>/)?.[1] ?? '';
 export async function run(c) {
   const items = parse(await c.html(SOURCES.hp.home + '/ingatlanok/?reset=1'));
   return { items, total: items.length };

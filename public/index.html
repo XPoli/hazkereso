@@ -47,6 +47,7 @@ footer{background:var(--soft);padding:32px 0 48px}footer h2{font-size:24px;font-
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-size:15px}th{font-weight:600}td:nth-child(2){font-variant-numeric:tabular-nums}.bad{color:var(--link);font-weight:600}
 #ft{display:none}
 @media(max-width:860px){header .wrap,main,footer .g{grid-template-columns:minmax(0,1fr)}#ft{display:block;width:100%;margin-bottom:14px}#f{display:none;margin-bottom:20px}#f.open{display:grid}}
+.ab{margin:0 0 10px}.h .ab p{margin:0}.h .ab .full{white-space:pre-line;color:var(--ink)}.lk{border:0;background:none;padding:0;min-height:44px;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:560px){.h{grid-template-columns:minmax(0,1fr);gap:12px}.bar select{width:100%}}
 </style></head><body>
 <header><div class="wrap"><div><h1>Győri házkereső</h1><p id="sum">Hirdetések betöltése…</p><button class="go" id="go" type="button" hidden>Frissítés most</button></div>
@@ -152,11 +153,21 @@ async function open(x){
   $('track').innerHTML=L.map((s,i)=>`<div>${s.html??`<img src="${esc(s.b)}" data-t="${esc(s.t)}" alt="${i+1}. fotó" loading="lazy" referrerpolicy="no-referrer">`}</div>`).join('')||'<div>Ehhez a házhoz nem érhető el fotó.</div>';
   go(Math.min(at.get(x.id)||0,L.length-1));$('track').focus({preventScroll:true});
 }
+// Teljes leírás: csak a „Több” megnyomásakor töltődik le.
+const full=new Map,opened=new Set;
+const about=x=>{const o=opened.has(x.id),t=full.get(x.id),s=x.title||x.text,more=x.long||!meta.static&&(x.title&&x.text||x.text?.endsWith('…'));
+  return s?`<div class="ab"><p${o?' class="full"':''}>${o&&x.title?`<strong>${esc(x.title)}</strong>\n\n`:''}${esc(o?t:s)}</p>${more?`<button class="lk" data-a="txt" type="button" aria-expanded="${o}">${o?'Kevesebb':'Több'}</button>`:''}</div>`:''};
+async function toggle(x,el){
+  const b=el.querySelector('.lk'),show=()=>{el.outerHTML=about(x)},art=el.closest('.h');
+  if(opened.has(x.id)){opened.delete(x.id);show();if(art.getBoundingClientRect().top<0)art.scrollIntoView();art.querySelector('.lk').focus({preventScroll:true});return}
+  if(!full.has(x.id)){b.disabled=true;b.textContent='Betöltés…';try{const t=meta.static?(await load(`texts/${+x.p}.json`))[x.id]:await load('text?id='+encodeURIComponent(x.id));if(!t)throw 0;full.set(x.id,t)}catch{b.disabled=false;b.textContent='Nem sikerült betölteni, újra';return}}
+  opened.add(x.id);if(!el.isConnected)return;show();art.querySelector('.lk').focus({preventScroll:true});
+}
 function card(x){
   const d=when(x),n=d!==null&&ago(d)<=7,f=has(fav,x),h=has(hid,x),tags=[x.share?'Csak tulajdoni hányad':'',x.drop?'Árcsökkenés':'',n?'Új':''].filter(Boolean)[0],F=[['Alapterület',x.area&&nf.format(x.area)+' m²'],['Telek',x.plot&&(x.plotGuess?'~':'')+nf.format(x.plot)+' m²'],['Szobák',x.rooms],['Állapot',x.condition],['Fűtés',x.heating],['Építés éve',x.year],['Távolság',x.km!==null&&mf.format(x.km)+' km'],['Feladva',d&&d.replace(/-/g,'. ')+'.']].filter(r=>r[1]);
   return `<article class="h" data-id="${esc(x.id)}"><div class="pic">${pic(x,tags)}</div><div>
 <div class="top"><div><div class="price">${x.price?mf.format(x.price/1e6)+' M Ft':'Ár nélkül'} ${x.drop?.from?`<s>${mf.format(x.drop.from/1e6)} M</s>`:''}</div>${x.m2?`<div class="m2">${nf.format(x.m2)} Ft/m²</div>`:''}</div><div class="act"><button class="b" data-a="fav" aria-pressed="${f}">${f?'Mentve':'Mentés'}</button><button class="b" data-a="hid">${h?'Vissza':'Elrejtés'}</button></div></div>
-<h3>${esc([x.town,x.district!==x.town&&x.district,x.street].filter(Boolean).join(', '))}, ${esc((x.type||'Ház').toLowerCase())}</h3><dl>${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${x.title||x.text?`<p>${esc(x.title||x.text)}</p>`:''}
+<h3>${esc([x.town,x.district!==x.town&&x.district,x.street].filter(Boolean).join(', '))}, ${esc((x.type||'Ház').toLowerCase())}</h3><dl>${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${about(x)}
 <div class="src"><span>Forrás:</span>${[...new Set(x.sources.map(s=>s.s))].map(k=>{const L=x.sources.filter(s=>s.s===k),nm=esc(meta.sources[k]?.name??k),pr=s=>s.price&&s.price!==x.price?` <small>${mf.format(s.price/1e6)} M Ft</small>`:'';return `<span class="grp">${L.map((s,i)=>`<a href="${esc(http(s.url))}" target="_blank" rel="noopener noreferrer"${i?` aria-label="${nm}, ${i+1}. hirdetés"`:''}>${i?i+1+'.':nm}${pr(s)}</a>`).join('')}</span>`}).join('')}</div></div></article>`;
 }
 function draw(keep){
@@ -189,7 +200,7 @@ $('tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){view=v;d
 $('more').addEventListener('click',()=>{shown+=30;draw(true)});
 document.addEventListener('visibilitychange',()=>{if(meta.static&&!document.hidden&&!$('lb').open)poll()});
 $('go').addEventListener('click',async()=>{$('go').disabled=true;await fetch('refresh',{method:'POST'}).catch(()=>{});poll()});
-$('list').addEventListener('click',e=>{const bt=e.target.closest('[data-a]'),a=bt?.dataset.a;if(!a)return;const x=all.find(x=>x.id===bt.closest('.h').dataset.id);if(a==='open')return open(x);if(a==='prev'||a==='next')return step(x,a==='next'?1:-1,bt.closest('.pic'));const S=a==='fav'?fav:hid,on=has(S,x);for(const s of x.sources)S[on?'delete':'add'](s.key);store.set(a,[...S]);draw(true)});
+$('list').addEventListener('click',e=>{const bt=e.target.closest('[data-a]'),a=bt?.dataset.a;if(!a)return;const x=all.find(x=>x.id===bt.closest('.h').dataset.id);if(a==='open')return open(x);if(a==='txt')return toggle(x,bt.closest('.ab'));if(a==='prev'||a==='next')return step(x,a==='next'?1:-1,bt.closest('.pic'));const S=a==='fav'?fav:hid,on=has(S,x);for(const s of x.sources)S[on?'delete':'add'](s.key);store.set(a,[...S]);draw(true)});
 $('list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){const x=all.find(x=>x.id===e.target.closest('.h').dataset.id);e.target.outerHTML=plan(x)}},true);
 $('lx').addEventListener('click',()=>$('lb').close());
 $('lb').addEventListener('close',()=>{const x=cur?.x;$('track').innerHTML='';if(!x||!cur.L.length)return;at.set(x.id,ci);const el=[...document.querySelectorAll('.h')].find(h=>h.dataset.id===x.id)?.querySelector('.pic');if(el?.querySelector('.open'))step(x,0,el)});
