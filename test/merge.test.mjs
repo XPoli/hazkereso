@@ -53,9 +53,10 @@ test('teljes szöveg: bekezdések megmaradnak, elérhetőség nem', () => {
 import { parse as icom } from '../src/sources/ingatlancom.mjs';
 test('ingatlan.com értesítők: összevonás, megjegyzés, lejárat', () => {
   const ad = (o = {}) => ({ id: 1, first: '2026-10-01', last: '2026-10-03', price: 60, area: 100, plot: 700, rooms: 4, type: 'családi ház', town: 'Győr', ...o });
-  const load = (...a) => icom({ items: a }, new Date('2027-01-01')).map(i => ({ ...i, key: `ingatlancom:${i.id}`, source: 'ingatlancom' }));
+  const load = (...a) => icom({ items: a }, new Date('2026-12-20')).map(i => ({ ...i, key: `ingatlancom:${i.id}`, source: 'ingatlancom' }));
   assert.equal(load(ad({ last: '2026-05-04' })).length, 0);
   assert.deepEqual([load(ad({ gone: '2026-12-01' })).length, load(ad({ gone: '2026-10-02' })).length], [0, 1]);
+  assert.deepEqual([load(ad({ last: '2026-09-01' })).length, load(ad({ last: '2026-09-01', alive: '2026-12-10' })).length], [0, 1]);
   const [own] = build(load(ad()), {}); assert.equal(own.price, 6e7); assert.match(own.text, /Utolsó értesítő: 2026\. 10\. 03\./); assert.equal(own.sources[0].url, 'https://ingatlan.com/1');
   // Nagyobb kép rendes fotó, a bélyegkép külön mezőben; más forrás fotója mellett egyik sem kell.
   const u = w => `https://ip.ingatlancdn.com/resize/office/${w}/ab/cd=`, pic = (w, ...o) => build([...o, ...load(ad({ img: u(w), same: o[0]?.key }))], {})[0];
