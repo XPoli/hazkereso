@@ -23,19 +23,22 @@ export async function readJson(r, idle = 5000) {
   } finally { rd.cancel().catch(() => {}); }
 }
 export async function run(c, { old } = {}) {
-  const all = new Map(), lost = [];
+  const all = new Map(), lost = new Set();
   const load = async q => {
     const u = SOURCES.otp.home + '/public/properties/search?' + new URLSearchParams(q);
     for (let k = 0; ; k++) try { return (await readJson(await c.get(u, { headers: { Accept: 'application/json' } }))).hits; } catch (e) { if (e.status || k > 4) throw e; }
   };
-  for (const t of TOWNS) try {
+  const town = async t => {
     for (let page = 0, max = 1; page < max && page < 40; page++) {
       const h = await load({ comissionType: 'toSell', type: 'house', location: t.name, locationTypes: 'CITY', page, pageSize: 10 });
       const own = h.content.filter(a => a.city === t.name); if (!own.length) break;
       max = h.totalPages; for (const a of own) if (a.active !== false) all.set(a.comissionId, map(a));
     }
-  } catch (e) { lost.push(t.name); if (lost.length > 4) throw e; }
+  };
+  for (const t of TOWNS) try { await town(t); } catch (e) { lost.add(t.name); if (lost.size > 6) throw e; }
+  // A kimaradt településeket a végén még egyszer megpróbáljuk.
+  for (const t of TOWNS.filter(t => lost.has(t.name))) try { await town(t); lost.delete(t.name); } catch { /* marad a korábbi adat */ }
   // Ha egy település nem jött meg, a korábbi hirdetései maradnak.
-  for (const i of old ?? []) if (lost.includes(i.town) && !all.has(i.id)) all.set(i.id, i);
+  for (const i of old ?? []) if (lost.has(i.town) && !all.has(i.id)) all.set(i.id, i);
   return { items: [...all.values()], total: all.size };
 }

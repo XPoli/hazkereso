@@ -106,3 +106,10 @@ test('újonnan bekötött forrás első napja nem feladási dátum', () => {
   const x = { seen: '2027-01-01', sources: [{ s: 'otp', key: 'otp:1' }] }, h = { 'otp:1': { first: '2027-01-01' } };
   assert.deepEqual([firstSeen([x], h, { otp: '2027-01-01' })[0].seen, firstSeen([x], h, { otp: '2026-12-20' })[0].seen], [null, '2027-01-01']);
 });
+test('OTP: a kimaradt települést a végén újra lekérjük', async () => {
+  const { run } = await import('../src/sources/otp.mjs'); let bad = 5;
+  const ad = { comissionId: 'M1', city: 'Győr', address: 'Likócs', priceHuf: 9e7, area: 100, url: '/ingatlan/M1/elado-csaladi-haz', images: [] };
+  const get = async u => { const t = new URL(u).searchParams.get('location'); if (t === 'Győr' && bad-- > 0) return new Response('{"hits":'); return new Response(JSON.stringify({ hits: { content: t === 'Győr' ? [ad] : [], totalPages: 1 } })); };
+  const r = await run({ get }, {}); assert.deepEqual([r.items.length, r.items[0].district], [1, 'Likócs']);
+  bad = 99; assert.equal((await run({ get }, { old: [{ id: 'régi', town: 'Győr' }] })).items[0].id, 'régi');
+});
