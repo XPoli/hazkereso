@@ -49,3 +49,14 @@ test('teljes szöveg: bekezdések megmaradnak, elérhetőség nem', () => {
   assert.equal(fullText('Sima\n\n\n\nszöveg'), 'Sima\n\nszöveg');
   assert.ok(excerpt('szó '.repeat(100)).length <= 221); assert.equal(excerpt('a\nb'), 'a b');
 });
+
+import { parse as icom } from '../src/sources/ingatlancom.mjs';
+test('ingatlan.com értesítők: összevonás, megjegyzés, lejárat', () => {
+  const ad = (o = {}) => ({ id: 1, first: '2026-10-01', last: '2026-10-03', price: 60, area: 100, plot: 700, rooms: 4, type: 'családi ház', town: 'Győr', ...o });
+  const load = (...a) => icom({ items: a }, new Date('2027-01-01')).map(i => ({ ...i, key: `ingatlancom:${i.id}`, source: 'ingatlancom' }));
+  assert.equal(load(ad({ last: '2026-05-04' })).length, 0);
+  const [own] = build(load(ad()), {}); assert.equal(own.price, 6e7); assert.match(own.text, /Utolsó értesítő: 2026\. 10\. 03\./); assert.equal(own.sources[0].url, 'https://ingatlan.com/1');
+  // Kézzel megadott párnál az eltérő ár nem akadály, és a saját megjegyzés nem írja felül a hiányzó leírást.
+  const z = L('zenga', { price: 7e7, area: 104, plot: 700, text: '' }), r = build([z, ...load(ad({ same: z.key }))], {});
+  assert.equal(r.length, 1); assert.equal(r[0].id, z.key); assert.equal(r[0].price, 7e7); assert.equal(r[0].text, '');
+});

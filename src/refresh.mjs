@@ -28,11 +28,11 @@ export async function refresh(log = console.log, only = null) {
     if (only && !only.includes(s)) { status[s] = old; return; }
     const t = Date.now(), c = new Client();
     try {
-      const { run } = await import(`./sources/${s}.mjs`), { items, total } = await run(c);
+      const { run } = await import(`./sources/${s}.mjs`), { items, total, at } = await run(c);
       const good = items.filter(i => i.id && i.url && names.has(i.town)).map(i => clean({ ...i, key: `${s}:${i.id}`, source: s, text: String(i.text ?? '').slice(0, 12000) }));
       // Ha eddig volt találat, és most hirtelen nulla: valószínűbb az oldal változása, mint hogy minden elkelt.
       if (!good.length && raw[s]?.length) throw new Error('üres választ adott');
-      raw[s] = good; status[s] = { ok: true, count: good.length, total: Math.max(total, good.length), at: now };
+      raw[s] = good; status[s] = { ok: true, count: good.length, total: Math.max(total, good.length), at: at ?? now };
       log(`✓ ${SOURCES[s].name}: ${good.length} ház, ${c.count} kérés, ${Math.round((Date.now() - t) / 1000)} mp`);
     } catch (e) {
       // Hiba esetén a legutóbbi jó adat marad, és a felület jelzi, hogy régi.

@@ -36,6 +36,8 @@ Ezután nyisd meg: http://localhost:3000. Az első lekérés kb. másfél-két p
 
 Az **ingatlan.com**, a **Jófogás** és a **Housiko** elutasítja a gépi lekérdezést (403/429). Ezt az app nem kerüli meg, csak linket ad hozzájuk. Tartós megoldás az ő hivatalos adatkapcsolatuk vagy engedélyük lenne.
 
+Az ingatlan.com házai a felhasználónak küldött hirdetésfigyelő levelekből kerülnek be: az alapadatok és a link a `src/sources/ingatlancom.json` fájlban vannak. Az oldalról semmit nem töltünk le. A `same` mező egy már meglévő hirdetés kulcsa, ha kézzel egyeztettük a két hirdetést. Az utolsó értesítő után 183 nappal a hirdetés kiesik. A fájlba személyes adat és követőkódos link nem kerülhet, mert a repó nyilvános.
+
 A lekérő minden oldalnál betartja a `robots.txt`-et, és oldalanként egyszerre egy kérést küld, 0,7 mp szünettel. A lista saját használatra készült; ha nyilvánosan közzétennéd, előbb nézd meg az oldalak felhasználási feltételeit és a fotók jogait.
 
 ## Hogyan működik

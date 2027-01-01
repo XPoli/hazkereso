@@ -51,6 +51,7 @@ export function cluster(items) {
   for (const it of sorted) {
     const rk = refKey(it.ref); let g = rk && byRef.get(rk);
     if (g?.some(x => x.source === it.source)) g = null;   // projekt: egy szám alatt több ház
+    if (!g && it.same) g = groups.find(c => c.some(x => x.key === it.same)) ?? null;   // kézzel egyeztetett pár
     if (!g) {
       let best = 4.5;
       for (const c of byTown.get(it.town) ?? []) {
@@ -101,13 +102,14 @@ export function build(items, history) {
   markRough(items);
   return cluster(items).map(g => {
     const pick = k => g.find(i => i[k] !== null && i[k] !== undefined && i[k] !== '')?.[k] ?? null;
-    const prices = g.map(i => i.price).filter(Boolean), price = prices.length ? Math.min(...prices) : null, area = pick('area');
+    // Az értesítőből ismert ár régi lehet: csak akkor számít, ha máshonnan nincs adat.
+    const live = g.filter(i => !i.note), prices = (live.length ? live : g).map(i => i.price).filter(Boolean), price = prices.length ? Math.min(...prices) : null, area = pick('area');
     const sure = g.find(i => i.plot && !i.plotGuess), plot = sure?.plot ?? pick('plot');
     // Győr nagy: ott a „város közepe” félrevezető távolság lenne, inkább nem írunk semmit.
     const at = g.find(i => i.lat && !i.rough) ?? g.find(i => i.rough && i.district) ?? (g[0].town === 'Győr' ? null : centers.get(g[0].town)), dates = g.map(i => i.created).filter(Boolean).sort();
     // Árcsökkenés: a saját ártörténetünkből, illetve ha a forrás jelzi.
     const drops = g.map(i => history[i.key]?.prices).filter(p => p?.length > 1 && p.at(-1)[1] < p.at(-2)[1]);
-    const full = fullText(g.reduce((b, i) => ((i.text?.length ?? 0) > b.length ? i.text : b), ''));
+    const full = fullText(g.reduce((b, i) => ((i.text?.length ?? 0) > b.length ? i.text : b), '') || (live.length ? '' : g[0].note));
     // Egyetlen hirdetés képsorát vesszük át (a legtöbb fotóval bírót), mert az oldalak közt ugyanazok a képek ismétlődnek.
     const ph = g.reduce((b, i) => ((i.photos?.length ?? 0) > (b.photos?.length ?? 0) ? i : b), g[0]);
     return {
@@ -117,7 +119,7 @@ export function build(items, history) {
       type: pick('type'), condition: pick('condition'), heating: pick('heating'), energy: pick('energy'), year: pick('year'),
       km: at ? Math.round(distanceKm(CENTER, at) * 10) / 10 : null, photos: ph.photos ?? [], photoKey: ph.key, photoCount: Math.max(ph.photos?.length ?? 0, ph.photoCount ?? 0), more: ph.photoCount === 0 || undefined, agency: pick('agency'),
       text: excerpt(full), full,
-      date: dates[0] ?? null, seen: g.map(i => history[i.key]?.first).filter(Boolean).sort()[0] ?? null,
+      date: dates[0] ?? null, seen: live.map(i => history[i.key]?.first).filter(Boolean).sort()[0] ?? null,
       drop: drops.length ? { from: drops[0].at(-2)[1], on: drops[0].at(-1)[0] } : g.some(i => i.dropped) ? {} : null,
       sources: g.map(i => ({ s: i.source, url: i.url, price: i.price, key: i.key })),
     };

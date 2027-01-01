@@ -34,6 +34,7 @@ export const SOURCES = {
   oc: { name: 'Otthon Centrum', home: 'https://www.oc.hu' },
   gdn: { name: 'GDN Ingatlan', home: 'https://www.gdn-ingatlan.hu' },
   hp: { name: 'HP Ingatlan', home: 'https://hp-ingatlan.hu' },
+  ingatlancom: { name: 'ingatlan.com', home: 'https://ingatlan.com' },   // csak az értesítő levelekből
 };
 
 // Ezek elutasítják a gépi lekérdezést, ezért csak link készül hozzájuk.
