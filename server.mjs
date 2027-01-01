@@ -50,6 +50,7 @@ createServer(async (q, r) => {
     if (path === '/listings.json') return send(200, 'application/json', await readFile(DATA + 'listings.json').catch(() => '[]'));
     if (path === '/photos') { const p = await photos(new URL(q.url, 'http://x').searchParams.get('id')); return p ? send(200, 'application/json', JSON.stringify(p)) : send(404, 'text/plain', 'Nincs ilyen ház'); }
     if (path === '/text') { const t = await texts(new URL(q.url, 'http://x').searchParams.get('id')); return t === null ? send(404, 'text/plain', 'Nincs ilyen ház') : send(200, 'application/json', JSON.stringify(t)); }
+    if (/^\/lists\/[a-z0-9-]+\.json$/.test(path)) return send(200, 'application/json', await readFile(new URL('./public' + path, import.meta.url)).catch(() => '{"items":[]}'));
     send(404, 'text/plain', 'Nincs ilyen oldal');
   } catch (e) { console.error(e); if (!r.headersSent) send(500, 'text/plain', 'Hiba'); }
 }).listen(PORT, HOST, () => console.log(`Házkereső: http://localhost:${PORT}`));

@@ -59,7 +59,7 @@ A kártyán a hirdetés eleje látszik, a „Több” felirat nyitja le a teljes
 
 ## Válogatás linkkel
 
-A cím végére írt `#hazak=zenga:123,dh:HZ1` csak a felsorolt hirdetések házait mutatja, a megadott sorrendben.
+A cím végére írt `#hazak=zenga:123,dh:HZ1` csak a felsorolt hirdetések házait mutatja, a megadott sorrendben. Hosszabb listát a `public/lists/<név>.json` fájlba lehet tenni, ezt a `#lista=<név>` nyitja meg.
 
 ## Új forrás
 
