@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Győri házkereső</title>
+<meta name="claude:search" content="Eladó házak keresője Győrben és a környező településeken. Több magyar hirdetési oldal kínálatát egy listában mutatja, forrásmegjelöléssel és az ismétlődő hirdetések összevonásával. Szűrhető település, ár, méret, telek, szobaszám, állapot és forrás szerint; menteni és elrejteni is lehet. A házak fotói a listában lapozhatók és teljes képernyőre nagyíthatók. Téglavörös fejléc, fehér lista. Ingatlankereső, house search aggregator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--ink:light-dark(#241815,#f4ebe7);--dim:light-dark(#6b5a54,#b8a69f);--line:light-dark(#e3d9d5,#3b2e2a);--soft:light-dark(#f7f1ee,#221a17);--tile:light-dark(#a63d26,#8a321f);--link:light-dark(#96341f,#f09a80);--plot:light-dark(#b9d3a0,#3f5a33);--sun:#ffd166}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:var(--tile);color:#fff;padding:22px 0 20px}
+header .wrap{display:grid;gap:14px 28px;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:end}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;font-weight:800;margin:0 0 6px}
+header p{margin:0}header label{display:block;font-weight:600;margin-bottom:4px}
+header input{width:100%;height:48px;border:0;border-radius:6px;padding:0 14px;background:#fff;color:#241815}
+.go{background:none;border:1px solid #fff;color:#fff;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;margin-top:10px}.go:disabled{opacity:.7;cursor:progress}
+main{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0 32px;padding-block:20px 60px;align-items:start}
+#f{display:grid;gap:18px}#f h2,#f legend{font-size:16px;font-weight:800;margin:0 0 6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two input,select{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+.ck{display:flex;align-items:center;gap:10px;min-height:32px;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--tile);flex:none;margin:0}.ck span{flex:1}.ck small{color:var(--dim);font-size:14px}
+#towns{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.note{font-size:14px;color:var(--dim);margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.bar strong{font-size:22px;font-weight:800}.bar select{width:auto}.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.b{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 14px;cursor:pointer}.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.h{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.pic{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--soft)}.open{all:unset;display:block;width:100%;height:100%;cursor:zoom-in}.pic:has(.open:focus-visible){outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}.sp{width:100%;aspect-ratio:4/3;background-repeat:no-repeat}
+.nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border:0;border-radius:50%;background:#0009;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}.pic .nav svg,#stage .nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5}.nav[data-a=prev]{left:6px}.nav[data-a=next]{right:6px}.nav:hover{background:#000c}.cnt{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-size:14px;padding:1px 8px;border-radius:4px;pointer-events:none}
+html:has(dialog[open]){overflow:hidden}#lb{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#120d0b;color:#fff}#lb[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}#lb::backdrop{background:#120d0b}
+#lb header{background:none;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}#lb .x{min-height:44px;padding:0 16px;border:1px solid #fff8;border-radius:6px;background:none;color:#fff;cursor:pointer}
+#stage{position:relative}#track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}#track::-webkit-scrollbar{display:none}#track:focus-visible{outline:0;box-shadow:none}#track>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:0 8px;container-type:size}#track img{max-width:100%;max-height:100%;object-fit:contain;width:auto;height:auto}#track .sp{width:min(100cqw,133.33cqh,960px)}
+#stage .nav{width:52px;height:52px}#lb footer{background:none;padding:12px 16px 16px;text-align:center}#lb a{color:#ffb49f}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic svg{width:100%;height:100%;display:block}
+.pic em{position:absolute;left:8px;top:8px;background:var(--sun);color:#241815;font-style:normal;font-weight:600;font-size:14px;padding:1px 8px;border-radius:4px}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:start}.price{font-size:26px;font-weight:800;line-height:1.15}.price s{font-size:16px;font-weight:400;color:var(--dim)}
+.h h3{font-size:17px;font-weight:600;margin:2px 0 8px}.m2{color:var(--dim);font-size:15px}
+dl{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 8px}dt{font-size:13px;color:var(--dim)}dd{margin:0;font-weight:600}
+.h p{margin:0 0 10px;font-size:15px;color:var(--dim);max-width:70ch;overflow-wrap:anywhere}
+.src{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}.src a{border:1px solid currentColor;border-radius:6px;padding:7px 12px;text-decoration:none;font-weight:600}.grp{display:inline-flex;flex-wrap:wrap;gap:3px}.src a:hover{background:var(--soft)}.src a small{font-weight:400}
+.act{display:flex;gap:6px;flex:none}.act .b{padding:0 12px;font-size:15px}
+.empty{padding:40px 0;font-size:18px}
+footer{background:var(--soft);padding:32px 0 48px}footer h2{font-size:24px;font-weight:800;margin:0 0 10px}footer .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 48px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);font-size:15px}th{font-weight:600}td:nth-child(2){font-variant-numeric:tabular-nums}.bad{color:var(--link);font-weight:600}
+#ft{display:none}
+@media(max-width:860px){header .wrap,main,footer .g{grid-template-columns:minmax(0,1fr)}#ft{display:block;width:100%;margin-bottom:14px}#f{display:none;margin-bottom:20px}#f.open{display:grid}}
+@media(max-width:560px){.h{grid-template-columns:minmax(0,1fr);gap:12px}.bar select{width:100%}}
+</style></head><body>
+<header><div class="wrap"><div><h1>Győri házkereső</h1><p id="sum">Hirdetések betöltése…</p><button class="go" id="go" type="button" hidden>Frissítés most</button></div>
+<div><label for="q">Keresés városrészre, utcára, szóra</label><input id="q" type="search" placeholder="pl. Révfalu, medence, napelem" autocomplete="off"></div></div></header>
+<div class="wrap"><main>
+<div><button class="b" id="ft" type="button" aria-expanded="false" aria-controls="f">Szűrők</button>
+<form id="f">
+<fieldset><legend>Ár, millió Ft</legend><div class="two"><input id="p0" inputmode="decimal" placeholder="tól" aria-label="Ár, legalább"><input id="p1" inputmode="decimal" placeholder="ig" aria-label="Ár, legfeljebb"></div></fieldset>
+<fieldset><legend>Alapterület, m²</legend><div class="two"><input id="a0" inputmode="numeric" placeholder="tól" aria-label="Alapterület, legalább"><input id="a1" inputmode="numeric" placeholder="ig" aria-label="Alapterület, legfeljebb"></div></fieldset>
+<fieldset><legend>Telek, m²</legend><div class="two"><input id="t0" inputmode="numeric" placeholder="tól" aria-label="Telek, legalább"><input id="t1" inputmode="numeric" placeholder="ig" aria-label="Telek, legfeljebb"></div></fieldset>
+<div class="two"><div><h2><label for="r">Szobák</label></h2><select id="r"><option value="">mindegy</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><h2><label for="km">Távolság</label></h2><select id="km"><option value="">mindegy</option><option value="5">5 km-ig</option><option value="10">10 km-ig</option><option value="15">15 km-ig</option><option value="20">20 km-ig</option></select></div></div>
+<p class="note" style="margin-top:-12px">Szobák: legalább ennyi, a félszobákkal együtt. Távolság: légvonalban a győri belvárostól.</p>
+<fieldset><legend>Település</legend><div id="towns"></div></fieldset>
+<fieldset><legend>Típus</legend><div id="types"></div></fieldset>
+<fieldset><legend>Állapot</legend><div id="conds"></div></fieldset>
+<fieldset><legend>Fűtés</legend><div id="heats"></div></fieldset>
+<fieldset><legend>Forrás</legend><div id="srcs"></div></fieldset>
+<fieldset><legend>Egyéb</legend><label class="ck"><input type="checkbox" id="nw"><span>Csak az elmúlt 7 nap új hirdetései</span></label><label class="ck"><input type="checkbox" id="dr"><span>Csak árcsökkentett</span></label><label class="ck"><input type="checkbox" id="un"><span>A hiányos adatúak is látszódjanak</span></label><p class="note">Ha méretre, állapotra vagy másra szűrsz, a lista kihagyja azokat a házakat, amelyeknél az oldal ezt az adatot nem közli. Ezzel visszahozhatod őket.</p></fieldset>
+<button class="b" id="clr" type="button">Szűrők törlése</button></form></div>
+<section aria-label="Találatok"><div class="bar"><strong id="n" aria-live="polite"></strong><div class="tabs" id="tabs"><button class="b" data-v="all">Mind</button><button class="b" data-v="fav">Mentett</button><button class="b" data-v="hid">Elrejtett</button></div>
+<select id="so" aria-label="Rendezés"><option value="new">Legújabb elöl</option><option value="p+">Legolcsóbb elöl</option><option value="p-">Legdrágább elöl</option><option value="m+">Legkisebb m²-ár elöl</option><option value="a-">Legnagyobb ház elöl</option><option value="t-">Legnagyobb telek elöl</option><option value="k+">Győrhöz legközelebb elöl</option></select></div>
+<div id="list"></div><button class="b" id="more" type="button" style="width:100%;margin-top:18px" hidden></button></section>
+</main></div>
+<footer><div class="wrap g"><div><h2>Honnan vannak a hirdetések</h2><table><thead><tr><th>Oldal</th><th>Ház</th><th>Utolsó lekérés</th></tr></thead><tbody id="st"></tbody></table></div>
+<div><h2>Külön érdemes megnézni</h2><p>Ezek az oldalak nem engedik a gépi lekérdezést, ezért a kínálatuk nincs a listában:</p><p id="lo"></p><p class="note">Ugyanaz a ház több oldalon is szerepelhet. A közös hivatkozási szám vagy az egyező ár, méret és telek alapján egy tételbe vonjuk össze, de minden hirdetés linkje megmarad. Az összevonás ritkán tévedhet. A „~” jelű telekméret a hirdetés szövegéből származik. Az adatokat vásárlás előtt mindig az eredeti hirdetésben ellenőrizd.</p></div></div></footer>
+<dialog id="lb" aria-label="Fotók"><header><span id="lc" aria-live="polite"></span><button class="x" id="lx" type="button">Bezárás</button></header><div id="stage"><div id="track" tabindex="0"></div><button class="nav" data-a="prev" type="button" aria-label="Előző fotó"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button class="nav" data-a="next" type="button" aria-label="Következő fotó"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div><footer id="lf"></footer></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=new Intl.NumberFormat('hu-HU'),mf=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:2});
+const fold=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('hk.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('hk.'+k,JSON.stringify(v))}catch{}}};
+const TXT=['q','p0','p1','a0','a1','t0','t1','r','km','so'],CHK=['nw','dr','un'],GRP={towns:'town',types:'type',conds:'condition',heats:'heating',srcs:null};
+const ORD={types:['Családi ház','Ikerház','Sorház','Házrész','Villa, kúria','Tanya','Zártkerti, nyaraló','Egyéb ház'],conds:['Új építésű','Újszerű','Felújított','Jó állapotú','Átlagos','Felújítandó','Építés alatt'],heats:['Gáz','Hőszivattyú, megújuló','Elektromos','Szilárd, vegyes','Egyéb']};
+let all=[],meta={sources:{}},view='all',shown=30,sel=Object.fromEntries(Object.keys(GRP).map(g=>[g,new Set])),fav=new Set(store.get('fav',[])),hid=new Set(store.get('hid',[]));
+const val=i=>{const n=parseFloat($(i).value.replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)?n:null};
+const has=(set,x)=>x.sources.some(s=>set.has(s.key));
+const ago=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((t-new Date(d+'T00:00'))/864e5)};
+const when=x=>x.date||(x.seen>meta.since?x.seen:null);
+// Az első lekérésnél minden „új” lenne, ezért csak az utána megjelentek számítanak annak, ha az oldal nem ad dátumot.
+
+function groups(){
+  for(const g in GRP){
+    const c={};for(const x of all)for(const v of g==='srcs'?new Set(x.sources.map(s=>s.s)):[x[GRP[g]]])if(v)c[v]=(c[v]||0)+1;
+    let k=ORD[g]?ORD[g].filter(v=>c[v]):Object.keys(c).sort((a,b)=>g==='towns'?(b==='Győr')-(a==='Győr')||a.localeCompare(b,'hu'):c[b]-c[a]);
+    for(const v of sel[g])if(!c[v])sel[g].delete(v);
+    $(g).innerHTML=k.map((v,i)=>`<label class="ck"><input type="checkbox" id="${g}-${i}" data-g="${g}" value="${esc(v)}"${sel[g].has(v)?' checked':''}><span>${esc(g==='srcs'?meta.sources[v]?.name??v:v)}</span><small>${c[v]}</small></label>`).join('');
+  }
+}
+function filter(){
+  const un=$('un').checked,q=fold($('q').value).split(/\s+/).filter(Boolean),R=[['price',val('p0'),val('p1'),1e6],['area',val('a0'),val('a1'),1],['plot',val('t0'),val('t1'),1],['rooms',val('r'),null,1],['km',null,val('km'),1]];
+  return all.filter(x=>{
+    const h=has(hid,x);if(view==='hid'?!h:h)return false;if(view==='fav'&&!has(fav,x))return false;
+    if(q.length&&!q.every(w=>x.hay.includes(w)))return false;
+    for(const[k,a,b,m]of R){if(a===null&&b===null)continue;const v=x[k];if(v===null){if(un)continue;return false}if(a!==null&&v<a*m||b!==null&&v>b*m)return false}
+    for(const g in GRP){if(!sel[g].size)continue;if(g==='srcs'){if(!x.sources.some(s=>sel.srcs.has(s.s)))return false}else{const v=x[GRP[g]];if(v===null){if(un&&g!=='towns')continue;return false}if(!sel[g].has(v))return false}}
+    if($('nw').checked){const d=when(x);if(!d||ago(d)>7)return false}
+    return !$('dr').checked||!!x.drop;
+  });
+}
+const by=(k,s)=>(a,b)=>(a[k]===null)-(b[k]===null)||s*(a[k]-b[k])||(a.id<b.id?-1:1);
+const SORT={'p+':by('price',1),'p-':by('price',-1),'m+':by('m2',1),'a-':by('area',-1),'t-':by('plot',-1),'k+':by('km',1),new:(a,b)=>(when(b)||'').localeCompare(when(a)||'')||(a.id<b.id?-1:1)};
+// Fotó híján léptékhelyes rajz: zöld a telek, piros a ház alapterülete ugyanabban a méretarányban.
+function plan(x){
+  const W=400,H=300,p=x.plot||(x.area?x.area*5:600),a=Math.min(x.area||0,p*.9),k=Math.sqrt(190*280/p),w=Math.sqrt(p*1.45)*k,h=w/1.45,X=(W-w)/2,Y=(H-h)/2-8,s=Math.sqrt(a*1.3)*k,t=s/1.3;
+  const L=[x.plot?`telek ${nf.format(x.plot)} m²`:'telek: nincs adat',x.area?`ház ${nf.format(x.area)} m²`:''].filter(Boolean).join(' · ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Méretarányos vázlat: ${L}"><rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="${x.plot?'var(--plot)':'none'}" stroke="var(--dim)" ${x.plot?'':'stroke-dasharray="6 6"'}/>${a?`<g transform="translate(${X+w*.1} ${Y+(h-t)/2})"><rect width="${s}" height="${t}" fill="var(--tile)"/><path d="M0 0L${t*.4} ${t/2}L0 ${t}M${s} 0L${s-t*.4} ${t/2}L${s} ${t}M${t*.4} ${t/2}H${s-t*.4}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></g>`:''}<text x="${W/2}" y="${H-12}" text-anchor="middle" font-size="19" fill="var(--ink)">${L}</text></svg>`;
+}
+const http=u=>/^https?:\/\//.test(u||'')?u:'';
+// Fotók. Élőben a hirdetési oldalról jönnek; a pillanatképben összevont képlapokból (x.c: borító, x.g: képsor).
+const shots=new Map,at=new Map;
+const sprite=(f,k,c,r)=>{const[C,R]=meta.sprites[k],q=(a,n)=>n>1?a/(n-1)*100:0;return{html:`<div class="sp" style="background-image:url(${k}/${+f}.webp);background-size:${C*100}% ${R*100}%;background-position:${q(+c,C)}% ${q(+r,R)}%"></div>`}};
+const remote=()=>meta.live||meta.static;
+const cover=x=>x.c&&meta.sprites?sprite(x.c[0],'c',x.c[1],x.c[2]):http(x.image)&&remote()?{t:x.image,b:x.image}:null;
+const count=x=>shots.get(x.id)?.length??(x.g?x.g[2]:x.photoCount||(cover(x)?1:0));
+const small=(x,s)=>s?s.html??`<img src="${esc(s.t)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:plan(x);
+async function photos(x){
+  if(shots.has(x.id))return shots.get(x.id);let L=[];
+  if(x.g)L=Array.from({length:x.g[2]},(_,i)=>sprite(x.g[0],'g',i,x.g[1]));
+  else if(remote())try{L=(meta.static?(await load(`photos/${+x.p}.json`))[x.id]||[]:await load('photos?id='+encodeURIComponent(x.id))).map(([t,b])=>({t:http(t),b:http(b)})).filter(p=>p.b)}catch{}
+  if(!L.length){const c=cover(x);return c?[c]:[]}
+  shots.set(x.id,L);return L;
+}
+const arrow=(a,l,d)=>`<button class="nav" data-a="${a}" type="button" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+function pic(x,tag){
+  const c=cover(x),n=count(x),i=at.get(x.id)||0,s=i&&shots.get(x.id)?.[i]||c,many=c&&(n>1||x.more);
+  return `${c?`<button class="open" data-a="open" type="button" aria-label="Fotók nagyítása: ${esc(x.town)}">${small(x,s)}</button>`:plan(x)}${tag?`<em>${tag}</em>`:''}${many?arrow('prev','Előző fotó','M15 4l-8 8 8 8')+arrow('next','Következő fotó','M9 4l8 8-8 8'):''}${many&&n>1?`<span class="cnt">${i+1} / ${n}</span>`:''}`;
+}
+async function step(x,d,el){
+  const w=el.querySelector('.cnt');if(w&&!shots.has(x.id))w.textContent='Betöltés…';
+  const L=await photos(x);if(!L.length)return;const i=((at.get(x.id)||0)+d+L.length)%L.length;at.set(x.id,i);
+  el.querySelector('.open').innerHTML=small(x,L[i]);let c=el.querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';el.append(c)}c.textContent=`${i+1} / ${L.length}`;
+  const nx=L[(i+d+L.length)%L.length];if(nx.t)new Image().src=nx.t;
+}
+let cur=null,ci=0;
+const label=()=>{$('lc').textContent=cur.L.length?`${ci+1} / ${cur.L.length}`:'';for(const b of $('stage').querySelectorAll('.nav'))b.hidden=cur.L.length<2};
+const go=(i,smooth)=>{const n=cur.L.length;if(!n)return;const to=(i+n)%n;$('track').scrollTo({left:to*$('track').clientWidth,behavior:smooth&&Math.abs(to-ci)===1&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});ci=to;label()};
+async function open(x){
+  cur={x,L:[]};ci=0;$('track').innerHTML='<div>Fotók betöltése…</div>';label();
+  const src=x.sources.find(s=>s.key===x.photoKey)||x.sources[0];$('lb').showModal();
+  const L=await photos(x);if(cur.x!==x)return;cur.L=L;
+  $('lf').innerHTML=`${esc([x.town,x.district].filter(Boolean).join(', '))}${x.price?`, ${mf.format(x.price/1e6)} M Ft`:''}. <a href="${esc(http(src.url))}" target="_blank" rel="noopener noreferrer">Eredeti hirdetés${!remote()&&x.photoCount>L.length?` (ott ${x.photoCount} fotó van)`:''}</a>`;
+  $('track').innerHTML=L.map((s,i)=>`<div>${s.html??`<img src="${esc(s.b)}" data-t="${esc(s.t)}" alt="${i+1}. fotó" loading="lazy" referrerpolicy="no-referrer">`}</div>`).join('')||'<div>Ehhez a házhoz nem érhető el fotó.</div>';
+  go(Math.min(at.get(x.id)||0,L.length-1));$('track').focus({preventScroll:true});
+}
+function card(x){
+  const d=when(x),n=d!==null&&ago(d)<=7,f=has(fav,x),h=has(hid,x),tags=[x.share?'Csak tulajdoni hányad':'',x.drop?'Árcsökkenés':'',n?'Új':''].filter(Boolean)[0],F=[['Alapterület',x.area&&nf.format(x.area)+' m²'],['Telek',x.plot&&(x.plotGuess?'~':'')+nf.format(x.plot)+' m²'],['Szobák',x.rooms],['Állapot',x.condition],['Fűtés',x.heating],['Építés éve',x.year],['Távolság',x.km!==null&&mf.format(x.km)+' km'],['Feladva',d&&d.replace(/-/g,'. ')+'.']].filter(r=>r[1]);
+  return `<article class="h" data-id="${esc(x.id)}"><div class="pic">${pic(x,tags)}</div><div>
+<div class="top"><div><div class="price">${x.price?mf.format(x.price/1e6)+' M Ft':'Ár nélkül'} ${x.drop?.from?`<s>${mf.format(x.drop.from/1e6)} M</s>`:''}</div>${x.m2?`<div class="m2">${nf.format(x.m2)} Ft/m²</div>`:''}</div><div class="act"><button class="b" data-a="fav" aria-pressed="${f}">${f?'Mentve':'Mentés'}</button><button class="b" data-a="hid">${h?'Vissza':'Elrejtés'}</button></div></div>
+<h3>${esc([x.town,x.district!==x.town&&x.district,x.street].filter(Boolean).join(', '))}, ${esc((x.type||'Ház').toLowerCase())}</h3><dl>${F.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${x.title||x.text?`<p>${esc(x.title||x.text)}</p>`:''}
+<div class="src"><span>Forrás:</span>${[...new Set(x.sources.map(s=>s.s))].map(k=>{const L=x.sources.filter(s=>s.s===k),nm=esc(meta.sources[k]?.name??k),pr=s=>s.price&&s.price!==x.price?` <small>${mf.format(s.price/1e6)} M Ft</small>`:'';return `<span class="grp">${L.map((s,i)=>`<a href="${esc(http(s.url))}" target="_blank" rel="noopener noreferrer"${i?` aria-label="${nm}, ${i+1}. hirdetés"`:''}>${i?i+1+'.':nm}${pr(s)}</a>`).join('')}</span>`}).join('')}</div></div></article>`;
+}
+function draw(keep){
+  if(!keep)shown=30;const r=filter().sort(SORT[$('so').value]||SORT.new);
+  $('n').textContent=nf.format(r.length)+' ház';for(const b of $('tabs').children){b.setAttribute('aria-pressed',b.dataset.v===view);const c=b.dataset.v==='fav'?all.filter(x=>has(fav,x)).length:b.dataset.v==='hid'?all.filter(x=>has(hid,x)).length:0;b.textContent={all:'Mind',fav:'Mentett',hid:'Elrejtett'}[b.dataset.v]+(c?` (${c})`:'')}
+  $('list').innerHTML=r.slice(0,shown).map(card).join('')||`<p class="empty">${!all.length?(meta.running?'Az első lekérés folyik, ez körülbelül másfél-két perc.':'Még nincs letöltött hirdetés.'):view==='fav'?'Itt jelennek meg a mentett házak. A „Mentés” gombbal tehetsz ide egyet.':view==='hid'?'Nincs elrejtett ház.':'Nincs a szűrésnek megfelelő ház. Próbáld tágítani az árat vagy a települések körét.'}</p>`;
+  $('more').hidden=r.length<=shown;$('more').textContent=`További ${Math.min(30,r.length-shown)} ház (még ${nf.format(r.length-shown)})`;
+  store.set('f',{t:Object.fromEntries(TXT.map(i=>[i,$(i).value])),c:Object.fromEntries(CHK.map(i=>[i,$(i).checked])),s:Object.fromEntries(Object.keys(sel).map(g=>[g,[...sel[g]]]))});
+  const act=TXT.filter(i=>i!=='q'&&i!=='so'&&$(i).value).length+Object.values(sel).filter(s=>s.size).length+CHK.slice(0,2).filter(i=>$(i).checked).length;$('ft').textContent=act?`Szűrők (${act} aktív)`:'Szűrők';
+}
+const stamp=s=>s?new Date(s).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'még nem volt';
+function info(){
+  const S=Object.values(meta.sources),ok=S.filter(s=>s.count).length;
+  $('sum').textContent=meta.updated?`${nf.format(meta.count)} eladó ház ${ok} oldal ${nf.format(meta.raw)} hirdetéséből. Frissítve: ${stamp(meta.updated)}`:'Még nincs letöltött hirdetés.';
+  $('go').hidden=!meta.live;$('go').disabled=!!meta.running;$('go').textContent=meta.running?'Frissítés folyamatban…':'Frissítés most';
+  $('st').innerHTML=S.map(s=>`<tr><td><a href="${esc(http(s.home))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a></td><td>${nf.format(s.count||0)}${s.total>s.count?` / ${nf.format(s.total)}`:''}</td><td>${s.ok===false?`<span class="bad">Nem sikerült (${esc(s.error)})</span>, adatok: `:''}${stamp(s.at)}</td></tr>`).join('');
+  $('lo').innerHTML=(meta.linkOnly||[]).map(l=>`<a href="${esc(http(l.url))}" target="_blank" rel="noopener noreferrer">${esc(l.name)}</a>`).join(', ');
+}
+const load=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+async function data(){all=(await load('listings.json')).map(x=>({...x,hay:fold([x.town,x.district,x.street,x.title,x.text,x.type,x.condition,x.agency].join(' '))}));groups();draw(true)}
+let timer;async function poll(){clearTimeout(timer);const was=meta.updated;try{meta=await load('meta.json')}catch{timer=setTimeout(poll,5000);return}info();if(meta.updated!==was)await data();else if(!all.length)draw(true);if(meta.live)timer=setTimeout(poll,meta.running?3000:60000)}
+
+const s0=store.get('f',{});for(const i of TXT)if(s0.t?.[i])$(i).value=s0.t[i];for(const i of CHK)$(i).checked=!!s0.c?.[i];for(const g in sel)sel[g]=new Set(s0.s?.[g]||[]);
+let deb;const later=()=>{clearTimeout(deb);deb=setTimeout(draw,180)};
+$('q').addEventListener('input',later);$('f').addEventListener('submit',e=>e.preventDefault());$('so').addEventListener('change',()=>draw());
+$('f').addEventListener('input',e=>{const g=e.target.dataset.g;if(g)sel[g][e.target.checked?'add':'delete'](e.target.value);later()});
+$('clr').addEventListener('click',()=>{for(const i of TXT)if(i!=='so')$(i).value='';for(const i of CHK)$(i).checked=false;for(const g in sel)sel[g].clear();groups();draw()});
+$('ft').addEventListener('click',()=>$('ft').setAttribute('aria-expanded',$('f').classList.toggle('open')));
+$('tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){view=v;draw()}});
+$('more').addEventListener('click',()=>{shown+=30;draw(true)});
+document.addEventListener('visibilitychange',()=>{if(meta.static&&!document.hidden&&!$('lb').open)poll()});
+$('go').addEventListener('click',async()=>{$('go').disabled=true;await fetch('refresh',{method:'POST'}).catch(()=>{});poll()});
+$('list').addEventListener('click',e=>{const bt=e.target.closest('[data-a]'),a=bt?.dataset.a;if(!a)return;const x=all.find(x=>x.id===bt.closest('.h').dataset.id);if(a==='open')return open(x);if(a==='prev'||a==='next')return step(x,a==='next'?1:-1,bt.closest('.pic'));const S=a==='fav'?fav:hid,on=has(S,x);for(const s of x.sources)S[on?'delete':'add'](s.key);store.set(a,[...S]);draw(true)});
+$('list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){const x=all.find(x=>x.id===e.target.closest('.h').dataset.id);e.target.outerHTML=plan(x)}},true);
+$('lx').addEventListener('click',()=>$('lb').close());
+$('lb').addEventListener('close',()=>{const x=cur?.x;$('track').innerHTML='';if(!x||!cur.L.length)return;at.set(x.id,ci);const el=[...document.querySelectorAll('.h')].find(h=>h.dataset.id===x.id)?.querySelector('.pic');if(el?.querySelector('.open'))step(x,0,el)});
+$('stage').addEventListener('click',e=>{const a=e.target.closest('.nav')?.dataset.a;if(a)go(ci+(a==='next'?1:-1),true)});
+$('lb').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(ci+d,true)}});
+let sd;$('track').addEventListener('scroll',()=>{clearTimeout(sd);sd=setTimeout(()=>{if(!cur?.L.length||!$('lb').open)return;ci=Math.round($('track').scrollLeft/$('track').clientWidth);label()},90)});
+addEventListener('resize',()=>{if($('lb').open)go(ci)});
+$('track').addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;if(i.dataset.t&&i.src!==i.dataset.t){const t=i.dataset.t;i.dataset.t='';i.src=t}else i.replaceWith('Ez a fotó már nem érhető el.')},true);
+poll();
+}
+</script></body></html>

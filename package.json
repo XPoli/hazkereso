@@ -1,0 +1,16 @@
+{
+  "name": "hazkereso",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eladó házak Győrben és környékén, több hirdetési oldalról egy listában",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "refresh": "node src/refresh.mjs",
+    "site": "node src/site.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

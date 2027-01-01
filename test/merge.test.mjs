@@ -1,0 +1,42 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { build, cluster, refKey } from '../src/merge.mjs';
+let n = 0; const L = (source, o = {}) => ({ source, key: `${source}:${++n}`, url: 'https://x/' + n, town: 'Győr', price: 80e6, area: 100, plot: 500, rooms: 4, text: '', ...o });
+const sizes = a => cluster(a).map(g => g.length).sort().join();
+
+test('azonos ház két oldalon', () => assert.equal(sizes([L('ingatlanbazar'), L('zenga')]), '2'));
+test('más település vagy ár: külön', () => assert.equal(sizes([L('ingatlanbazar'), L('zenga', { town: 'Abda' }), L('dh', { price: 95e6 })]), '1,1,1'));
+test('eltérő telek kizáró', () => assert.equal(sizes([L('ingatlanbazar'), L('zenga', { plot: 900 })]), '1,1'));
+test('eltérő városrész, telek nélkül: külön', () => assert.equal(sizes([L('ingatlanbazar', { district: 'Révfalu' }), L('oc', { plot: null, district: 'Likócs' })]), '1,1'));
+test('DH és OC közös referenciaszám, eltérő árral is', () => {
+  assert.equal(refKey('DHZ023328'), 'HZ023328'); assert.equal(refKey('H525965'), 'H525965'); assert.equal(refKey('698106'), null);
+  assert.equal(sizes([L('dh', { ref: 'HZ023328' }), L('oc', { ref: 'DHZ023328', price: 60e6 })]), '2');
+});
+test('egy oldalon belül csak a teljes egyezés ismétlés', () => {
+  assert.equal(sizes([L('zenga'), L('zenga')]), '2'); assert.equal(sizes([L('zenga'), L('zenga', { price: 81e6 })]), '1,1');
+  assert.equal(sizes([L('zenga', { plot: null }), L('zenga', { plot: null })]), '1,1');
+});
+test('összevonás: legolcsóbb ár, pótolt adat, árcsökkenés', () => {
+  const a = L('ingatlanbazar', { condition: null, created: '2026-05-02' }), b = L('zenga', { price: 79.9e6, condition: 'Újszerű', created: '2026-04-01' });
+  const [x] = build([a, b], { [b.key]: { first: '2026-05-01', prices: [['2026-05-01', 85e6], ['2026-05-09', 79.9e6]] } });
+  assert.deepEqual([x.price, x.condition, x.date, x.drop.from, x.sources.length], [79.9e6, 'Újszerű', '2026-04-01', 85e6, 2]);
+});
+test('elérhetőség kiszedve, tulajdoni hányad felismerve', () => {
+  const [x] = build([L('ingatlanbazar', { text: 'Eladó 1/2 arányú tulajdoni hányad. Hívjon: +36 30 123 4567, a@b.hu' })], {});
+  assert.equal(x.share, true); assert.ok(!/4567|@/.test(x.text));
+  assert.equal(build([L('zenga', { text: 'Teljes ház 1/1 tulajdon' })], {})[0].share, false);
+});
+test('városközépre tett hirdetés: nincs hamis távolság', () => {
+  const mid = Array.from({ length: 6 }, (_, k) => L('zenga', { price: 5e7 + k * 1e7, lat: 47.6875, lon: 17.6504 })), exact = L('zenga', { price: 2e8, lat: 47.72, lon: 17.65 });
+  const r = build([...mid, exact], {}); assert.ok(r.filter(x => x.price < 2e8).every(x => x.km === null)); assert.ok(r.find(x => x.price === 2e8).km > 3);
+});
+test('egy oldalon 1 m² eltérés még ismétlés, 2 már nem', () => {
+  assert.equal(sizes([L('zenga', { area: 181 }), L('zenga', { area: 182 })]), '2'); assert.equal(sizes([L('zenga', { area: 181 }), L('zenga', { area: 183 })]), '1,1');
+});
+
+import { page, shard } from '../src/site.mjs';
+test('statikus oldal: képsorok darabolása', () => {
+  const { list, files } = shard([{ id: 'a' }, { id: 'b' }, { id: 'c' }], { a: [['k', 'n']], c: [['x', 'y']] }, 2);
+  assert.deepEqual(list.map(x => x.p), [0, 0, 1]);
+  assert.deepEqual(files, [{ a: [['k', 'n']], b: [] }, { c: [['x', 'y']] }]);
+  assert.match(page('<head><title>T</title>'), /noindex.*[\s\S]*<title>T/);
+});

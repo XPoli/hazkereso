@@ -1,0 +1,58 @@
+# Győri házkereső
+
+Eladó házak Győrben és 43 környező településen, több hirdetési oldalról egy közös, szűrhető listában.
+
+## Szerver nélkül, GitHubon
+
+A `.github/workflows/frissites.yml` naponta háromszor lekéri a hirdetéseket, és kész, statikus oldalt tesz a `gh-pages` ágra. Azonnali frissítés: Actions → Frissítés → Run workflow.
+
+Egyszeri beállítás: Settings → Pages → Source: „Deploy from a branch”, ág: `gh-pages`, mappa: `/ (root)`.
+
+- Az ártörténet és a már lekért képsorok a `gh-pages` ág `state/` mappájában maradnak meg két futás között.
+- Ha egy forrás nem felel, a legutóbbi jó adata marad; ha egyik sem, az oldal változatlan marad.
+- Az oldal nyilvános, de `noindex` jelzéssel kéri a keresőket, hogy ne listázzák.
+- Helyi próba: `npm run site`, majd a `site/` mappa kiszolgálása bármilyen statikus szerverrel.
+
+## Indítás saját gépen
+
+Node.js 20 vagy újabb kell hozzá, mást nem kell telepíteni.
+
+    npm start
+
+Ezután nyisd meg: http://localhost:3000. Az első lekérés kb. másfél-két perc. Amíg az alkalmazás fut, 6 óránként magától frissít; a „Frissítés most” gombbal bármikor kérhetsz újat.
+
+- Más port: `PORT=8080 npm start`
+- Csak lekérés, felület nélkül: `npm run refresh`, egy-egy forrásra: `node src/refresh.mjs dh oc`
+- Tesztek: `npm test`
+
+## Források
+
+| Oldal | Módszer | Megjegyzés |
+|---|---|---|
+| Ingatlanbazár, Zenga | az oldal saját keresőjének JSON-válasza | a legtöbb hirdetés, telek és koordináta is van |
+| Ingatlannet, Duna House | listaoldalak, településenként | |
+| Otthon Centrum | listaoldalak | oldalanként csak az első 12 ház; Győrt városrészenként is lekérjük |
+| GDN, HP Ingatlan | listaoldalak | kevés helyi hirdetés |
+
+Az **ingatlan.com**, a **Jófogás** és a **Housiko** elutasítja a gépi lekérdezést (403/429). Ezt az app nem kerüli meg, csak linket ad hozzájuk. Tartós megoldás az ő hivatalos adatkapcsolatuk vagy engedélyük lenne.
+
+A lekérő minden oldalnál betartja a `robots.txt`-et, és oldalanként egyszerre egy kérést küld, 0,7 mp szünettel. A lista saját használatra készült; ha nyilvánosan közzétennéd, előbb nézd meg az oldalak felhasználási feltételeit és a fotók jogait.
+
+## Hogyan működik
+
+- `src/config.mjs`: települések, források, frissítési idő
+- `src/sources/*.mjs`: oldalanként egy adapter, mind ugyanazt az adatszerkezetet adja vissza
+- `src/merge.mjs`: ismétlődő hirdetések összevonása. Biztos egyezés a közös referenciaszám; ennek híján ár, méret, telek, szobaszám, hely és szöveg alapján pontoz
+- `src/refresh.mjs`: lekérés, tisztítás, ártörténet, mentés a `data/` mappába
+- `src/site.mjs`: statikus oldal a `site/` mappába
+- `server.mjs`, `public/index.html`: helyi szerver és felület
+
+Ha egy oldal hibázik vagy megváltozik, a többi attól még frissül; a hibásnál a legutóbbi jó adat marad, és a lap alján látszik a hiba.
+
+## Fotók
+
+A kártyákon nyilakkal lehet lapozni, a képre kattintva teljes képernyős néző nyílik (nyilak, billentyűzet, ujjhúzás). A képek közvetlenül a hirdetési oldalról töltődnek be, az app nem tárolja őket. Az Ingatlannet, a Duna House, a GDN és a HP listája csak egy vagy kis képet ad, ezért ezeknél a teljes képsor az adatlapról jön: a GitHubos változatban előre, hirdetésenként egyszer, a helyi szervernél az első lapozáskor.
+
+## Új forrás
+
+Hozz létre egy `src/sources/nev.mjs` fájlt, amely exportál egy `run(client)` függvényt (`{ items, total }` a visszatérési érték; a fotók `photos: [[kis kép, nagy kép], …]` alakban), és vedd fel a `SOURCES` listába.
