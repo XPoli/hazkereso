@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "name": "legjobb-vetelek",
+   "title": "A legjobb vételek"
+  },
+  {
+   "name": "hamar-koltozheto",
+   "title": "Hamar költözhető házak, 90–135 m²"
+  },
+  {
+   "name": "hazak-2012-ota",
+   "title": "2012 óta épült és új építésű házak, 90–135 m²"
+  },
+  {
+   "name": "csak-ingatlan-com",
+   "title": "Csak az ingatlan.com-on lévő házak, 90–135 m²"
+  },
+  {
+   "name": "telek-kerdeses",
+   "title": "Új házak, ahol rá kell kérdezni a telek árára"
+  }
+ ]
+}
