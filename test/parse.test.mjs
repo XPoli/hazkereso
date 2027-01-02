@@ -138,7 +138,8 @@ test('saját találatok: lejárat, megszűnt hirdetés, üres fájl', async () =
 });
 test('listák: egy azonosító listánként csak egyszer, a kérdéses házak nincsenek a fő listában', async () => {
   const { readFile } = await import('node:fs/promises'), k = async n => JSON.parse(await readFile(new URL(`../public/lists/${n}.json`, import.meta.url), 'utf8')).items.flatMap(i => i.k);
-  const [f, h, q] = await Promise.all(['hazak-2012-ota', 'hamar-koltozheto', 'telek-kerdeses'].map(k));
-  for (const l of [f, h, q]) assert.equal(new Set(l).size, l.length);
+  const [f, h, q, v] = await Promise.all(['hazak-2012-ota', 'hamar-koltozheto', 'telek-kerdeses', 'legjobb-vetelek'].map(k));
+  for (const l of [f, h, q, v]) assert.equal(new Set(l).size, l.length);
   assert.deepEqual(q.filter(x => f.includes(x) || h.includes(x)), []);
+  assert.deepEqual(v.filter(x => !f.includes(x)), []);
 });
